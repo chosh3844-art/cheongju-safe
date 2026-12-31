@@ -98,13 +98,13 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--blue);flex:none;m
 .key{font-size:13px;color:var(--sub);display:flex;gap:12px;flex-wrap:wrap}.key i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px}
 .scroll{overflow-x:auto}
 #tl{min-width:900px}
-.tr{display:grid;grid-template-columns:150px 1fr;border-bottom:1px solid var(--line)}
+.tr{display:grid;grid-template-columns:150px 1fr 48px;border-bottom:1px solid var(--line)}
 .tr>.nm{padding:9px 14px;border-right:1px solid var(--line);font-weight:700;color:var(--navy);line-height:1.35;align-self:center}.nm small{display:block;font-weight:500;color:var(--sub);font-size:13px}
 .lane{position:relative;display:grid;grid-template-columns:repeat(14,1fr);height:64px}
 .lane.h{height:34px;background:#f8fafc}
-.lane.h span{border-left:1px solid var(--line);text-align:center;font-size:13px;color:var(--sub);line-height:34px}
+.lane.h span{border-left:1px solid var(--line);padding-left:5px;white-space:nowrap;overflow:hidden;font-size:13px;color:var(--sub);line-height:34px}
 .lane .c{border:0;border-left:1px solid #e8edf3;background:none;padding:0}
-.lane .c:hover{background:#dbeafe}
+.ev{padding-left:5px!important;padding-right:4px!important}.ev span{letter-spacing:-.45px}.ed{background:#f8fafc;border-left:1px solid var(--line)}.ed.h{height:34px;line-height:34px;padding-left:5px;font-size:13px;color:var(--sub)}.lane .c:hover{background:#dbeafe}
 .ev{position:absolute;top:7px;bottom:7px;border:0;border-radius:8px;color:#fff;text-align:left;padding:2px 8px;overflow:hidden;font-size:13px;line-height:1.35;white-space:nowrap;z-index:2}
 .ev b,.ev span{display:block;overflow:hidden;text-overflow:ellipsis}
 .sum small{font-size:13px;font-weight:500;opacity:.85;margin-left:7px}.sum .free{background:#065f46}.sum .none{background:#be123c}
@@ -454,20 +454,29 @@ function drawCars(){
  $('xdot').style.background=!app.on?'#94a3b8':link==='ok'&&!w?'#34d399':link==='bad'?'#f87171':'#fbbf24';
  $('hint').textContent=!canSave&&!app.on?'저장이 막혀 있습니다. [백업]으로 보관해 주세요.':!app.on?`이 컴퓨터에 저장 중 · 마지막 엑셀 저장: ${app.excel||'없음'} · ${B}`:link==='ask'?`접속 비밀번호가 필요합니다. 위쪽 [실시간 저장]을 눌러 주세요${w?` · 저장 대기 ${w}건`:''}`:link==='bad'?`인터넷 연결 끊김 · 이 컴퓨터에 보관 중${w?` (저장 대기 ${w}건)`:''}`:w?`저장하는 중… (${w}건)`:link==='ok'?`실시간 저장됨 · ${seen} 확인`:'함께 쓰는 저장소를 확인하는 중…';
 }
+const DAY0=510,DAY1=1170;   /* 08:30, 19:30 (분) */
 function drawTL(){
  $('tlday').textContent=day.toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'short'});
- const D=ymd(day),nowD=new Date(),now=dt(nowD),lo=`${D}T${pad(H0)}:00`,hi=`${D}T${pad(H1)}:00`,span=H1-H0;
- const pos=s=>s<=lo?0:s>=hi?100:((+s.slice(11,13)+s.slice(14,16)/60-H0)/span)*100;
- const line=D===ymd(nowD)&&now>=lo&&now<=hi?`<div class="now" style="left:${pos(now)}%"></div>`:'';
- let h='';for(let i=H0;i<H1;i++)h+=`<span>${pad(i)}:00</span>`;
- $('tl').innerHTML=`<div class="tr"><div class="nm note">차량</div><div class="lane h">${h}</div></div>`+app.cars.map(v=>{
-  let c='';for(let i=H0;i<H1;i++)c+=`<button class="c" data-cell="${esc(v.id)}" data-h="${i}" title="${pad(i)}:00 신청 입력" aria-label="${esc(v.name)} ${pad(i)}시 신청"></button>`;
-  const ev=app.list.filter(d=>d.carId===v.id&&d.status!=='cancelled'&&d.status!=='waiting').map(d=>{
-   const w=d.status==='reserved'?queue(v.id,d.start,d.end).length:0;
-   const s=S(d),e=d.status==='completed'?(d.returnedAt||d.end):isLate(d)?now:d.end;
-   if(s>=hi||e<=lo)return'';const a=pos(s),b=Math.max(pos(e),a+1.2);
+ const D=ymd(day),nowD=new Date(),now=dt(nowD),mi=s=>+s.slice(11,13)*60+ +s.slice(14,16),tx=m=>`${pad(Math.floor(m/60))}:${pad(m%60)}`;
+ const at=s=>s.slice(0,10)<D?0:s.slice(0,10)>D?1440:mi(s);
+ const evs=app.list.filter(d=>d.status!=='cancelled'&&d.status!=='waiting').map(d=>({d,s:S(d),e:d.status==='completed'?(d.returnedAt||d.end):isLate(d)?now:d.end,p:d.status==='completed'?(d.returnedAt||d.end):d.end})).filter(x=>x.s.slice(0,10)<=D&&x.e.slice(0,10)>=D&&at(x.e)>0);
+ let A=DAY0,Z=DAY1;
+ for(const x of evs){                                  /* 그날에 든 출발·복귀 시간만 봄. 밤을 넘기면 두 시간쯤 더 보여 줌 */
+  const s0=x.s.slice(0,10)===D?mi(x.s):null,e0=x.p.slice(0,10)===D?mi(x.p):null;
+  const lo=Math.min(s0??1440,e0==null?1440:s0==null?Math.max(0,e0-120):e0-1),hi=Math.max(e0??0,s0==null?0:e0==null?Math.min(1440,s0+120):s0+1);
+  if(lo<A)A-=60*Math.ceil((A-lo)/60);if(hi>Z)Z+=60*Math.ceil((hi-Z)/60);
+ }
+ A=Math.max(0,A);Z=Math.min(1440,Z);
+ const cut=[A];for(let m=DAY0-60*Math.ceil(DAY0/60);m<Z;m+=60)if(m>A)cut.push(m);
+ const len=cut.map((m,i)=>(cut[i+1]??Z)-m),cols=`grid-template-columns:${len.map(x=>x+'fr').join(' ')}`,wide=`min-width:${200+cut.length*54}px`;
+ const pos=m=>Math.min(100,Math.max(0,(m-A)/(Z-A)*100));
+ const line=D===ymd(nowD)&&mi(now)>=A&&mi(now)<=Z?`<div class="now" style="left:${pos(mi(now))}%"></div>`:'';
+ $('tl').innerHTML=`<div class="tr" style="${wide}"><div class="nm note">차량</div><div class="lane h" style="${cols}">${cut.map(m=>`<span>${tx(m)}</span>`).join('')}</div><div class="ed h">${tx(Z)}</div></div>`+app.cars.map(v=>{
+  const c=cut.map(m=>`<button class="c" data-cell="${esc(v.id)}" data-m="${m}" title="${tx(m)} 신청 입력" aria-label="${esc(v.name)} ${tx(m)} 신청"></button>`).join('');
+  const ev=evs.filter(x=>x.d.carId===v.id&&at(x.s)<Z&&at(x.e)>A).map(({d,s,e})=>{
+   const w=d.status==='reserved'?queue(v.id,d.start,d.end).length:0,a=pos(at(s)),b=Math.max(pos(at(e)),a+1.2);
    return`<button class="ev ${isLate(d)?'late':E(d)}" data-ev="${esc(d.id)}" style="left:calc(${a}% + 1px);width:calc(${Math.min(b,100)-a}% - 2px)" title="${esc(`${d.dest} · ${d.user} (${mdhm(s)} ~ ${mdhm(e)})`)}"><b>${w?`<i class="q">대기 ${w}</i>`:''}${esc(d.user)} · ${esc(d.dest)}</b><span>${hm(s)}~${hm(e)}</span></button>`}).join('');
-  return`<div class="tr"><div class="nm">${esc(v.name)}<small>${esc(v.plate)}</small></div><div class="lane">${c}${ev}${line}</div></div>`}).join('');
+  return`<div class="tr" style="${wide}"><div class="nm">${esc(v.name)}<small>${esc(v.plate)}</small></div><div class="lane" style="${cols}">${c}${ev}${line}</div><div class="ed"></div></div>`}).join('');
 }
 /* [실시간 현황]처럼 하루씩 보기. hd가 비어 있으면 늘 오늘을 따라감 */
 let hd=null;
@@ -751,7 +760,7 @@ document.addEventListener('click',e=>{
  else if(s.cm){const v=app.cars.find(x=>x.id===s.cm);v.maint=!v.maint;v.dirty=true;save();draw();cars();sync()}
  else if(s.ev){const d=find(s.ev);show('hist');$('h-q').value='';$('h-st').value='';$('h-car').value=d.carId;goDay(new Date(S(d)))}
  else if(s.hd){$('h-st').value='';$('h-car').value='';goDay(new Date(s.hd+'T12:00'))}
- else if(s.cell){const a=new Date(day);a.setHours(+s.h,0,0,0);setTimes(a,new Date(+a+72e5));pick(s.cell);toast('선택한 차량과 시간을 신청 칸에 넣었습니다.','info')}
+ else if(s.cell){const a=new Date(day);a.setHours(0,+s.m,0,0);setTimes(a,new Date(+a+72e5));pick(s.cell);toast('선택한 차량과 시간을 신청 칸에 넣었습니다.','info')}
 });
 $('chips').innerHTML=[...DESTS,'직접입력'].map(x=>`<button type="button">${esc(x)}</button>`).join('');
 [...$('chips').children].forEach((b,i)=>b.onclick=()=>{chip(i);$('f-dest').value=DESTS[i]||'';if(!DESTS[i])$('f-dest').focus()});
