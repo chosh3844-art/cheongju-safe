@@ -166,11 +166,12 @@ td small{display:block;color:var(--sub);font-size:13px}
  .in,.btn{font-size:16px;min-height:46px}.tabs button{font-size:14.5px;flex-direction:column;gap:3px}
  .tools button,.sq,.mini{min-height:42px}.wrap{padding-left:12px;padding-right:12px}
 }
-#nav{display:none}
+#nav,#b-app2{display:none}
 @media screen and (max-width:760px){
  body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}.tools,.tabs,.pv{display:none!important}
  header{position:sticky}header .wrap{gap:8px;padding-top:9px;padding-bottom:9px}.brand{gap:9px}.brand .logo{width:32px;height:32px;border-radius:9px}.brand p,h1 span{display:none!important}h1{font-size:18px!important}
- .sum{width:100%;display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:6px}.sum>span{justify-content:center;padding-left:4px;padding-right:4px;white-space:nowrap}
+ #b-app2:not([hidden]){display:block;margin-left:auto;border:1px solid #4ade80;background:#16a34a;color:#fff;border-radius:10px;font-size:15px;font-weight:700;min-height:38px;padding:0 13px;white-space:nowrap}.brand{min-width:0;flex:0 1 auto}h1{letter-spacing:-.6px}
+ .sum{width:100%;display:grid;grid-template-columns:minmax(min-content,1.35fr) 1fr 1fr;gap:5px;font-size:13px}.sum b{font-size:14px!important}.sum>span{justify-content:center;padding-left:4px;padding-right:4px;white-space:nowrap}
  main{padding-top:12px!important;padding-bottom:14px!important}
  aside.card{display:none}body[data-v=form] aside.card{display:block}body[data-v=form] .right{display:none}
  #nav{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(5,1fr);background:#fff;border-top:1px solid #cbd5e1;box-shadow:0 -4px 16px #0f172a14;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
@@ -215,6 +216,7 @@ td small{display:block;color:var(--sub);font-size:13px}
  <div class="brand"><div class="logo"><svg class="i"><use href="#car"/></svg></div><div>
   <h1>청주공장 안전운행 통합관리 <span>관리: 생산지원팀</span><span id="h-dept" class="dep" hidden></span></h1>
   <p>안전한 운행이 청주공장의 힘입니다. &nbsp;|&nbsp; <b id="clock"></b></p></div></div>
+ <button type="button" id="b-app2" hidden>앱 설치</button>
  <div class="sum"><span id="s-free"></span><span><i class="dot" style="background:#60a5fa"></i>운행중<b id="s-active">0대</b></span><span><i class="dot" style="background:#fbbf24"></i>정비중<b id="s-maint">0대</b></span></div>
  <div class="tools">
   <button id="b-app" hidden><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg>앱 설치</button>
@@ -435,7 +437,7 @@ async function instBox(){
  modal('컴퓨터에 설치',`<ol class="steps"><li>크롬 주소 칸 <b>오른쪽 끝의 설치 그림</b>(화면에 화살표)을 누릅니다.</li><li>안 보이면 오른쪽 위 점 세 개에서 <b>[전송, 저장, 공유]</b>를 누르고 <b>[페이지를 앱으로 설치]</b>를 누릅니다.</li></ol>${ft}`);
 }
 function instBar(){
- $('b-app').hidden=!canShow();
+ $('b-app').hidden=$('b-app2').hidden=!canShow();
  const el=$('inst'),no=framed||inApp()||shut||location.protocol==='file:';
  const show=(t,b,go)=>{el.innerHTML=`<div class="wrap"><span>${t}</span><span style="flex:none;display:flex;gap:8px">${b?`<button class="btn p" id="i-go">${b}</button>`:''}${isKakao?'':'<button class="btn" id="i-no">닫기</button>'}</span></div>`;el.hidden=false;if(b)$('i-go').onclick=go;if($('i-no'))$('i-no').onclick=()=>{shut=true;el.hidden=true}};
  if(isKakao&&!framed)return show(`<b>카톡 안에서는 알림과 설치가 되지 않습니다.</b> ${isIos?'사파리':'크롬'}에서 열어 주세요.`,isIos?'밖에서 열기':'크롬으로 열기',toChrome);
@@ -447,7 +449,7 @@ function instBar(){
 }
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;instBar()});addEventListener('appinstalled',()=>{instEv=null;had=true;$('inst').hidden=true});
 function startApp(){
- $('b-app').onclick=instBox;$('b-app').hidden=!canShow();
+ $('b-app').onclick=$('b-app2').onclick=instBox;$('b-app').hidden=$('b-app2').hidden=!canShow();
  if(location.protocol==='https:'||location.hostname==='localhost')if('serviceWorker' in navigator&&!framed)navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{});
  if(isKakao&&!framed){instBar();setTimeout(toChrome,600)}else setTimeout(instBar,1500);
 }
@@ -822,7 +824,7 @@ function frameBox(){modal('새 창으로 열어 주세요',`<p>지금은 <b>다�
 /* 접속 비밀번호: 처음에는 관리부서가 정하고, 직원은 컴퓨터마다 한 번만 넣음 */
 function codeBox(){
  if($('modal').innerHTML)return;const first=need==='set',wait=need==='wait';
- const f=modal(first?'접속 비밀번호 정하기':'접속 비밀번호',`<p>${wait?'틀린 비밀번호가 너무 많이 들어왔습니다. 10분 뒤에 다시 해 주세요.':first?'직원들이 함께 쓸 비밀번호를 정해 주세요. 네 글자 이상이면 됩니다. <b>정한 비밀번호는 생산지원팀이 직원에게만 알려 주세요.</b>':'생산지원팀에서 받은 접속 비밀번호를 넣어 주세요. 이 컴퓨터에서는 한 번만 넣으면 됩니다.'}</p><label class="f">접속 비밀번호<input class="in" name="c1" type="password" autocomplete="off" maxlength="40"></label>${first?'<label class="f">한 번 더<input class="in" name="c2" type="password" autocomplete="off" maxlength="40"></label><p class="note">은행이나 메일에서 쓰는 비밀번호는 쓰지 마세요.</p>':''}<div class="ft"><button type="button" class="btn" data-x>나중에</button><button class="btn p">${first?'정하기':'접속'}</button></div>`,{async ok(){
+ const f=modal(first?'접속 비밀번호 정하기':'접속 비밀번호',`<p>${wait?'틀린 비밀번호가 너무 많이 들어왔습니다. 10분 뒤에 다시 해 주세요.':first?'직원들이 함께 쓸 비밀번호를 정해 주세요. 네 글자 이상이면 됩니다. <b>정한 비밀번호는 생산지원팀이 직원에게만 알려 주세요.</b>':'생산지원팀에서 받은 접속 비밀번호를 넣어 주세요. 이 기기에서는 한 번만 넣으면 됩니다.'}</p><label class="f">접속 비밀번호<input class="in" name="c1" type="password" autocomplete="off" maxlength="40"></label>${first?'<label class="f">한 번 더<input class="in" name="c2" type="password" autocomplete="off" maxlength="40"></label><p class="note">은행이나 메일에서 쓰는 비밀번호는 쓰지 마세요.</p>':''}<div class="ft"><button type="button" class="btn" data-x>나중에</button><button class="btn p">${first?'정하기':'접속'}</button></div>`,{async ok(){
   const v=f.elements.c1.value.trim(),b=f.querySelector('.btn.p');
   if(v.length<4)return toast('네 글자 이상 넣어 주세요.','error');
   if(first&&v!==f.elements.c2.value.trim())return toast('두 칸의 비밀번호가 서로 다릅니다.','error');
