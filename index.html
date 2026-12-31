@@ -259,9 +259,7 @@ td small{display:block;color:var(--sub);font-size:13px}
 /* ───────── 고쳐 쓰는 곳 ───────── */
 const DESTS=['청주세무서'];            // 목적지 단추 (직접입력은 자동으로 맨 뒤에 붙음)
 const DEPTS=['생산지원팀','생산물류팀','제품팀','양조팀','공무팀','품질환경팀','안전보건팀'];   // 부서 목록
-const FIRST_CARS=[                                              // 처음 한 번만 쓰이는 차량 목록. odo:null = 계기판 미입력
- {id:'v-grandeur',name:'그랜저',plate:'번호 입력 필요',type:'업무용 세단',odo:null,maint:false},
- {id:'v-ioniq',name:'아이오닉',plate:'번호 입력 필요 ',type:'업무용 전기차',odo:null,maint:false}];
+const FIRST_CARS=[];   // 차량은 생산지원팀이 [차량 추가·관리]에서 넣음
 const LINK='https://script.google.com/macros/s/AKfycbzWwYQSK9VB_CrPzLl_n3Q3jaY4vKLKxgTng42pzHuUtv_O8DJmc42u1ATnbMUT17Ek0Q/exec';   // 함께 쓰는 저장소(구글 시트) 주소
 const KEY='cheongju_car_dispatch_v1', H0=7, H1=21;
 
@@ -284,7 +282,7 @@ const dist=d=>d.endOdo!=null&&d.startOdo!=null?d.endOdo-d.startOdo:null;
 
 /* ───────── 저장 ───────── */
 let app={cars:FIRST_CARS.map(v=>({...v})),list:[],on:false,code:'',linked:'',dels:[],backup:'',excel:''},day=new Date(),tab='status',canSave=true;
-function valid(o){return o&&Array.isArray(o.cars)&&o.cars.length&&o.cars.every(v=>v&&v.id&&v.name)&&Array.isArray(o.list)&&o.list.every(d=>d&&d.id&&d.carId&&NAMES[d.status]&&/^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(d.start)&&/^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(d.end))}
+function valid(o){return o&&Array.isArray(o.cars)&&o.cars.every(v=>v&&v.id&&v.name)&&Array.isArray(o.list)&&o.list.every(d=>d&&d.id&&d.carId&&NAMES[d.status]&&/^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(d.start)&&/^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(d.end))}
 function load(){
  let raw=null;try{raw=localStorage.getItem(KEY)}catch(e){canSave=false;return}
  if(!raw)return;
