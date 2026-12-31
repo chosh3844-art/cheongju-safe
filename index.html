@@ -133,6 +133,7 @@ td small{display:block;color:var(--sub);font-size:13px}
 #log table{min-width:920px}
 #log th,#log td{border:1px solid #cbd5e1;padding:8px 9px}
 #log tfoot td{background:#eff6ff;font-weight:700;color:var(--navy)}
+@media screen{#log .scroll{overflow:auto;overscroll-behavior:contain}#log table{border-collapse:separate;border-spacing:0}#log th,#log td{border-width:0 1px 1px 0}#log th:last-child,#log td:last-child{border-right:0}#log thead th{position:sticky;top:0;z-index:2;background:#f1f5f9}#log tfoot td{position:sticky;bottom:0;z-index:2;border-width:1px 1px 0 0}}
 #ptitle{display:none}
 /* 작은 창 */
 .modal{position:fixed;inset:0;z-index:50;background:#0f172a80;display:grid;place-items:center;padding:14px;overflow:auto}
@@ -165,7 +166,7 @@ td small{display:block;color:var(--sub);font-size:13px}
  #log{display:block!important;border:0;box-shadow:none;border-radius:0;overflow:visible}
  #ptitle{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:10px}
  #ptitle h2{font-size:21px}#ptitle .R{font-size:11.5px}
- .scroll{overflow:visible}#log table{min-width:0;font-size:11.5px}#log th,#log td{padding:5px 6px;border-color:#64748b;font-size:11.5px}
+ .scroll{overflow:visible!important;max-height:none!important}#log table{min-width:0;font-size:11.5px}#log th,#log td{padding:5px 6px;border-color:#64748b;font-size:11.5px}
  #log th,#log tfoot td{-webkit-print-color-adjust:exact;print-color-adjust:exact}
  tr{break-inside:avoid}thead{display:table-header-group}tfoot{display:table-row-group}
 }
@@ -490,6 +491,9 @@ function drawHist(){
   const b=e==='waiting'?`<button class="mini r" data-can="${i}">대기 취소</button>`:['reserved','active'].includes(d.status)?`<button class="mini g" data-ret="${i}">반납 등록</button><button class="mini r" data-can="${i}">취소</button>`:d.status==='completed'?`<button class="mini s" data-ret="${i}">수정</button>`:'';
   return head+`<div class="rw ${d.status==='cancelled'||e==='expired'?'off':late?'lt':''}"><div class="tm">${hm(from)} <span style="white-space:nowrap">~ ${to.slice(0,10)===k?hm(to):mdhm(to)}</span></div><div class="cr"><b>${esc(v.name)}</b><small>${esc(v.plate)}</small></div><div class="us"><b>${esc(d.user)}</b><small>${esc(d.dept)}</small></div><div class="ds">${esc(d.dest)}<small>${esc(d.purpose||'')}</small></div><div class="st">${tag(late?'late':e)}<small>${e==='waiting'?rank(d)+'번째':km==null?'':n(km)+' km'}</small></div><div class="ac">${b}</div></div>`}).join('');
 }
+/* 표가 화면 아래로 넘치지 않게 남은 높이에 맞춤 */
+function fitLog(){const e=document.querySelector('#log .scroll');if($('log').hidden)return;const top=e.getBoundingClientRect().top+scrollY;e.style.maxHeight=Math.max(240,innerHeight-top-24)+'px'}
+addEventListener('resize',fitLog);
 function drawLog(){
  const m=$('l-m').value,cv=$('l-car').value;
  const l=app.list.filter(d=>(d.status==='completed'||E(d)==='active')&&(!m||S(d).startsWith(m))&&(!cv||d.carId===cv)).sort((a,b)=>S(a)<S(b)?-1:1);
@@ -500,7 +504,7 @@ function drawLog(){
  $('p-m').textContent=m?`${m.slice(0,4)}년 ${+m.slice(5)}월`:'전체';$('p-c').textContent=cv?`${carOf(cv).name} (${carOf(cv).plate})`:'전체';
 }
 function draw(){drawOk();selects();drawCars();drawTL();drawHist();drawLog();checkForm()}
-function show(t){tab=t;$('t-status').hidden=t!=='status';$('hist').hidden=t!=='hist';$('log').hidden=t!=='log';document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t))}
+function show(t){tab=t;$('t-status').hidden=t!=='status';$('hist').hidden=t!=='hist';$('log').hidden=t!=='log';document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));fitLog()}
 
 /* ───────── 신청 ───────── */
 function setTimes(s,e){$('f-start').value=dt(s);$('f-end').value=dt(e)}
