@@ -113,6 +113,12 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--blue);flex:none;m
 .bellb{border:0;background:none;color:#475569;text-decoration:underline;text-underline-offset:3px;padding:4px;font-size:14px;width:100%}.bellb.on{color:#065f46}
 .instb{background:#eff6ff;border-bottom:1px solid #bfd6fb;color:#1e3a8a;font-size:15px}.instb .wrap{display:flex;gap:8px 14px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding-top:10px;padding-bottom:10px}.instb .wrap>span{flex:1 1 220px}
 .tools #b-app{background:#16a34a;border-color:#4ade80;color:#fff}.tools #b-app[hidden]{display:none}.steps{margin:0;padding-left:22px;display:grid;gap:9px;font-size:16px}
+#hd-t{font-size:16px;color:var(--navy)}.sq.on{background:#0b2545;border-color:#0b2545;color:#fff}.hdr{display:grid;grid-template-columns:156px 1fr 156px;align-items:center;gap:10px;padding:14px 16px 10px}.mv{display:flex;align-items:center;justify-content:center;gap:8px}.mv h3{font-size:19px;min-width:270px;text-align:center}.mv button{width:44px;height:44px;border:0;border-radius:50%;background:#eef2f7;color:#0b2545;font-size:15px}.mv button:hover{background:#dbe4ef}.back{justify-self:end;border:0;background:none;color:#1d4ed8;font-weight:700;font-size:15px;min-height:44px;padding:0 8px}
+#hist .flt{background:none;border:0;padding:12px 16px 4px}#hist .scroll{overflow:visible}#h-b{display:block;padding:8px 16px 14px}#h-b:empty{padding:0}#h-b .dg{display:flex;align-items:baseline;gap:8px;margin:14px 0 7px;font-size:16px;font-weight:800;color:#0b2545}#h-b .dg small{font-weight:500;color:#64748b;font-size:14px}
+.rw{display:grid;grid-template-columns:128px minmax(130px,1.1fr) minmax(130px,1.1fr) minmax(120px,1.2fr) 92px 158px;gap:4px 14px;align-items:center;padding:12px 14px;border:1px solid #e2e8f0;border-radius:12px;background:#fff;margin-bottom:7px;font-size:16px}.rw b{font-weight:700}.rw small{display:block;color:#64748b;font-size:14px}.rw .tm{font-weight:800;color:#0b2545;font-variant-numeric:tabular-nums}.rw .ac{display:flex;gap:6px;justify-content:flex-end}.rw .mini{min-height:40px;font-size:15px}.rw.off{opacity:.55}.rw.lt{border-color:#fda4af;background:#fff7f8}
+@media(max-width:1180px) and (min-width:961px),(max-width:760px){.rw{grid-template-columns:1fr auto}.rw .tm{order:1}.rw .st{order:2;justify-self:end;text-align:right}.rw .cr{order:3}.rw .us{order:4;text-align:right}.rw .ds{order:5}.rw .ac{order:6}}
+@media(max-width:760px){.hdr{grid-template-columns:auto 1fr;padding:12px}.mv{grid-column:1/-1;grid-row:2;justify-content:space-between}.mv h3{min-width:0;font-size:18px}#hist .flt,#h-b{padding-left:12px;padding-right:12px}}
+.seg{display:inline-flex;border:1px solid #cbd5e1;border-radius:9px;overflow:hidden;background:#fff}.seg button{border:0;background:none;min-width:50px;min-height:40px;font-weight:700;font-size:15px;color:#334155}.seg button.on{background:#0b2545;color:#fff}.seg{justify-self:start}.lateb{display:flex;gap:10px;align-items:center;justify-content:space-between;background:#fff1f2;color:#9f1239;border-radius:10px;margin:12px 16px 0;padding:7px 12px;font-size:15px}.lateb[hidden]{display:none}.lateb .sq{flex:none;white-space:nowrap}#h-0 .sq{margin-top:10px}
 .ev.reserved{background:#2563eb}.ev.active{background:var(--green)}.ev.completed{background:#64748b}.ev.late{background:var(--red)}
 .now{position:absolute;top:0;bottom:0;width:2px;background:#e11d48;z-index:3;pointer-events:none}
 table{width:100%;border-collapse:collapse;font-size:14.5px}
@@ -224,8 +230,10 @@ td small{display:block;color:var(--sub);font-size:13px}
    <div class="scroll"><div id="tl"></div></div></div>
  </section>
  <section id="hist" class="card" hidden>
-  <div class="bar"><div><input id="h-q" class="in" placeholder="차량, 운전자, 목적지 찾기" aria-label="내역 찾기"><select id="h-st" class="in" aria-label="상태"><option value="">상태: 전체</option><option value="reserved">예약</option><option value="waiting">예약 대기</option><option value="active">운행중</option><option value="completed">반납완료</option><option value="cancelled">취소</option></select><select id="h-car" class="in" aria-label="차량"></select></div><span>총 <b id="h-n">0</b>건</span></div>
-  <div class="scroll"><table><thead><tr><th>차량</th><th>상태</th><th>운전자 / 부서</th><th>목적지 / 목적</th><th>출발 ~ 복귀</th><th class="R">주행거리</th><th class="R">관리</th></tr></thead><tbody id="h-b"></tbody></table></div>
+  <div class="bar"><div><button class="sq" id="hd-prev" aria-label="전날">◀</button><button class="sq" id="hd-now">오늘</button><button class="sq" id="hd-next" aria-label="다음 날">▶</button><h3 id="hd-t"></h3></div></div>
+  <div id="hd-late" class="lateb" hidden></div>
+  <div class="bar flt"><div><input id="h-q" class="in" placeholder="차량, 운전자, 목적지 찾기" aria-label="내역 찾기"><select id="h-st" class="in" aria-label="상태"><option value="">상태: 전체</option><option value="reserved">예약</option><option value="waiting">예약 대기</option><option value="active">운행중</option><option value="completed">반납완료</option><option value="cancelled">취소</option></select><select id="h-car" class="in" aria-label="차량"></select></div><span>총 <b id="h-n">0</b>건</span></div>
+  <div id="h-b"></div>
   <div class="empty" id="h-0">해당하는 배차 내역이 없습니다.</div>
  </section>
  <section id="log" class="card" hidden>
@@ -255,7 +263,7 @@ const hm=s=>s.slice(11,16), mdhm=s=>`${+s.slice(5,7)}/${+s.slice(8,10)} ${hm(s)}
 const n=x=>Number(x).toLocaleString('ko-KR');
 const odoTxt=x=>x==null?'미입력':n(x)+' km';
 const parseOdo=s=>{s=String(s).replace(/[,\s]/g,'');return /^\d{1,7}$/.test(s)?+s:null};
-const NAMES={idle:'배차 가능',active:'운행중',reserved:'예약',completed:'반납완료',cancelled:'취소',maintenance:'정비중',late:'반납 지연',waiting:'예약 대기',expired:'대기 종료'};
+const NAMES={idle:'운행 가능',active:'운행중',reserved:'예약',completed:'반납완료',cancelled:'취소',maintenance:'정비중',late:'반납 지연',waiting:'예약 대기',expired:'대기 종료'};
 const tag=k=>`<span class="tag ${k}">${NAMES[k]}</span>`;
 /* 출발 처리는 따로 없음: 예약 시간이 되면 운행중으로 봄 */
 const E=d=>d.status==='waiting'?(d.start<=dt(new Date(Date.now()+36e5))?'expired':'waiting'):d.status==='reserved'&&d.start<=dt(new Date())?'active':d.status,isLate=d=>E(d)==='active'&&d.end<dt(new Date());
@@ -440,7 +448,7 @@ function drawCars(){
   const wq=app.list.filter(d=>d.carId===v.id&&E(d)==='waiting');
   if(wq.length)info+=`<div class="info w"><b>예약 대기 ${wq.length}명</b><ol>${wq.map(d=>`<li>${esc(d.user)} (${esc(d.dept)}) · ${mdhm(d.start)} ~ ${mdhm(d.end)}</li>`).join('')}</ol></div>`;
   return`<div class="card car"><div class="top"><div class="ic ${e?'e':''}"><svg class="i"><use href="#${e?'zap':'car'}"/></svg></div><div><h3>${esc(v.name)} <small>(${esc(v.plate)})</small></h3><div class="note">${esc(v.type)} · 계기판 <b>${odoTxt(v.odo)}</b></div></div>${tag(k)}</div>${info}<div class="acts"><button class="btn" data-pick="${esc(v.id)}" ${v.maint?'disabled':''}>이 차량으로 신청</button></div></div>`}).join('')||'<div class="card empty">등록된 차량이 없습니다.</div>';
- $('s-free').className=c.idle?'free':'none';$('s-free').innerHTML=`<i class="dot" style="background:${c.idle?'#34d399':'#fff'}"></i>`+(c.idle?`배차 가능<b>${c.idle}대</b><small>전체 ${app.cars.length}대</small>`:'<b style="margin-left:0">배차 가능 차량 없음</b>');$('s-active').textContent=c.active+'대';$('s-maint').textContent=c.maint+'대';
+ $('s-free').className=c.idle?'free':'none';$('s-free').innerHTML=`<i class="dot" style="background:${c.idle?'#34d399':'#fff'}"></i>`+(c.idle?`운행 가능<b>${c.idle}대</b>`:'<b style="margin-left:0">운행 가능 차량 없음</b>');$('s-active').textContent=c.active+'대';$('s-maint').textContent=c.maint+'대';
  const w=waiting(),B=`마지막 백업: ${app.backup||'없음'}`;
  $('xdot').style.background=!app.on?'#94a3b8':link==='ok'&&!w?'#34d399':link==='bad'?'#f87171':'#fbbf24';
  $('hint').textContent=!canSave&&!app.on?'저장이 막혀 있습니다. [백업]으로 보관해 주세요.':!app.on?`이 컴퓨터에 저장 중 · 마지막 엑셀 저장: ${app.excel||'없음'} · ${B}`:link==='ask'?`접속 비밀번호가 필요합니다. 위쪽 [실시간 저장]을 눌러 주세요${w?` · 저장 대기 ${w}건`:''}`:link==='bad'?`인터넷 연결 끊김 · 이 컴퓨터에 보관 중${w?` (저장 대기 ${w}건)`:''}`:w?`저장하는 중… (${w}건)`:link==='ok'?`실시간 저장됨 · ${seen} 확인`:'함께 쓰는 저장소를 확인하는 중…';
@@ -460,13 +468,27 @@ function drawTL(){
    return`<button class="ev ${isLate(d)?'late':E(d)}" data-ev="${esc(d.id)}" style="left:calc(${a}% + 1px);width:calc(${Math.min(b,100)-a}% - 2px)" title="${esc(`${d.dest} · ${d.user} (${mdhm(s)} ~ ${mdhm(e)})`)}"><b>${w?`<i class="q">대기 ${w}</i>`:''}${esc(d.user)} · ${esc(d.dest)}</b><span>${hm(s)}~${hm(e)}</span></button>`}).join('');
   return`<div class="tr"><div class="nm">${esc(v.name)}<small>${esc(v.plate)}</small></div><div class="lane">${c}${ev}${line}</div></div>`}).join('');
 }
+/* [실시간 현황]처럼 하루씩 보기. hd가 비어 있으면 늘 오늘을 따라감 */
+let hd=null;
+const isM=()=>false,isD=()=>true,plus=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n,12);
+const span=d=>isD()?[plus(d,0),plus(d,0)]:isM()?[new Date(d.getFullYear(),d.getMonth(),1,12),new Date(d.getFullYear(),d.getMonth()+1,0,12)]:(a=>[a,plus(a,6)])(plus(d,-((d.getDay()+6)%7)));
+const goDay=d=>{hd=ymd(span(d)[0])===ymd(span(new Date())[0])?null:d;$('h-q').value='';drawHist()};
+const movePart=n=>{const a=span(hd||new Date())[0];goDay(isM()?new Date(a.getFullYear(),a.getMonth()+n,1,12):plus(a,isD()?n:7*n))};
+const kday=d=>`${d.getMonth()+1}월 ${d.getDate()}일 (${'일월화수목금토'[d.getDay()]})`;
+const withYear=s=>(s.slice(0,4)===String(new Date().getFullYear())?'':s.slice(2,4)+'/')+mdhm(s);
 function drawHist(){
+ const [A,B]=span(hd||new Date()),a0=ymd(A),b0=ymd(B),all=!!$('h-q').value.trim(),u=isD()?'날':isM()?'달':'주';
  const q=$('h-q').value.trim().toLowerCase(),st=$('h-st').value,cv=$('h-car').value;
- const l=app.list.filter(d=>{const v=carOf(d.carId);return(!st||E(d)===st)&&(!cv||d.carId===cv)&&(!q||[v.name,v.plate,d.user,d.dept,d.dest,d.purpose].join(' ').toLowerCase().includes(q))}).sort((a,b)=>a.start<b.start?1:-1);
+ const base=app.list.filter(d=>{const v=carOf(d.carId);return(!st||E(d)===st)&&(!cv||d.carId===cv)&&(!q||[v.name,v.plate,d.user,d.dept,d.dest,d.purpose].join(' ').toLowerCase().includes(q))}).sort((a,b)=>a.start<b.start?1:-1),l=all?base:base.filter(d=>S(d).slice(0,10)<=b0&&(d.returnedAt||d.end).slice(0,10)>=a0);
  $('h-n').textContent=l.length;$('h-0').hidden=!!l.length;
- $('h-b').innerHTML=l.map(d=>{const v=carOf(d.carId),km=dist(d),i=esc(d.id);
-  const b=E(d)==='waiting'?`<button class="mini r" data-can="${i}">대기 취소</button>`:d.status==='reserved'?`<button class="mini g" data-ret="${i}">반납</button><button class="mini r" data-can="${i}">취소</button>`:d.status==='active'?`<button class="mini g" data-ret="${i}">반납</button><button class="mini r" data-can="${i}">취소</button>`:d.status==='completed'?`<button class="mini s" data-ret="${i}">반납 수정</button>`:'';
-  return`<tr><td><b>${esc(v.name)}</b><small>${esc(v.plate)}</small></td><td>${tag(isLate(d)?'late':E(d))}${E(d)==='waiting'?`<small>${rank(d)}번째</small>`:''}</td><td>${esc(d.user)}<small>${esc(d.dept)}</small></td><td>${esc(d.dest)}<small>${esc(d.purpose||'-')}</small></td><td class="nw">${mdhm(S(d))} ~ ${mdhm(d.returnedAt||d.end)}<small>${d.leftAt||d.returnedAt?'실제':'예정'}</small></td><td class="R nw"><b>${km==null?'-':n(km)+' km'}</b></td><td class="R nw">${b}</td></tr>`}).join('');
+ $('hd-t').textContent=all?'전체 기간에서 찾기':A.toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'short'});
+ const late=app.list.filter(d=>isLate(d)&&!l.includes(d));$('hd-late').hidden=!late.length;if(late.length)$('hd-late').innerHTML=`<span><b>반납하지 않은 차량이 ${late.length}건 있습니다.</b> ${esc(late.slice(0,2).map(d=>`${withYear(S(d))} ${d.user}`).join(', '))}</span><button class="sq" data-hd="${S(late[0]).slice(0,10)}">보기</button>`;
+ if(!l.length){const nx=all?null:base.filter(d=>S(d).slice(0,10)>b0).pop(),pv=all?null:base.find(d=>S(d).slice(0,10)<a0),b=(d,t)=>d?`<button class="sq" data-hd="${S(d).slice(0,10)}">${t} ${esc(withYear(S(d)).split(' ')[0])}</button> `:'';$('h-0').innerHTML=all?'해당하는 배차 내역이 없습니다.':`${isD()?'이날':'이 '+u}에는 배차 내역이 없습니다.<br>${b(pv,'이전 내역')}${b(nx,'다음 내역')}`}
+ let pd='';const thisY=new Date().getFullYear();
+ $('h-b').innerHTML=[...l].sort((a,b)=>{const x=S(a),y=S(b),p=x.slice(0,10),q=y.slice(0,10);return p!==q?(p<q?1:-1):x<y?-1:1}).map(d=>{const v=carOf(d.carId),km=dist(d),i=esc(d.id),e=E(d),late=isLate(d),from=S(d),to=d.returnedAt||d.end,k=from.slice(0,10),D=new Date(k+'T12:00');
+  let head='';if(k!==pd&&!(isD()&&!all&&k===a0)){pd=k;const cnt=l.filter(x=>S(x).slice(0,10)===k).length;head=`<div class="dg">${D.getFullYear()!==thisY?D.getFullYear()+'년 ':''}${kday(D)}<small>${k===ymd(new Date())?'오늘 · ':''}${cnt}건</small></div>`}
+  const b=e==='waiting'?`<button class="mini r" data-can="${i}">대기 취소</button>`:['reserved','active'].includes(d.status)?`<button class="mini g" data-ret="${i}">반납 등록</button><button class="mini r" data-can="${i}">취소</button>`:d.status==='completed'?`<button class="mini s" data-ret="${i}">수정</button>`:'';
+  return head+`<div class="rw ${d.status==='cancelled'||e==='expired'?'off':late?'lt':''}"><div class="tm">${hm(from)} <span style="white-space:nowrap">~ ${to.slice(0,10)===k?hm(to):mdhm(to)}</span></div><div class="cr"><b>${esc(v.name)}</b><small>${esc(v.plate)}</small></div><div class="us"><b>${esc(d.user)}</b><small>${esc(d.dept)}</small></div><div class="ds">${esc(d.dest)}<small>${esc(d.purpose||'')}</small></div><div class="st">${tag(late?'late':e)}<small>${e==='waiting'?rank(d)+'번째':km==null?'':n(km)+' km'}</small></div><div class="ac">${b}</div></div>`}).join('');
 }
 function drawLog(){
  const m=$('l-m').value,cv=$('l-car').value;
@@ -718,7 +740,8 @@ document.addEventListener('click',e=>{
  if(s.won){heard(find(s.won));draw()}else if(s.t)show(s.t);else if(s.pick)pick(s.pick);else if(s.ret)giveBack(s.ret);else if(s.can)cancel(s.can);
  else if('ce'in s)carEdit(s.ce);
  else if(s.cm){const v=app.cars.find(x=>x.id===s.cm);v.maint=!v.maint;v.dirty=true;save();draw();cars();sync()}
- else if(s.ev){const d=find(s.ev);show('hist');$('h-q').value='';$('h-st').value='';$('h-car').value=d.carId;drawHist()}
+ else if(s.ev){const d=find(s.ev);show('hist');$('h-q').value='';$('h-st').value='';$('h-car').value=d.carId;goDay(new Date(S(d)))}
+ else if(s.hd){$('h-st').value='';$('h-car').value='';goDay(new Date(s.hd+'T12:00'))}
  else if(s.cell){const a=new Date(day);a.setHours(+s.h,0,0,0);setTimes(a,new Date(+a+72e5));pick(s.cell);toast('선택한 차량과 시간을 신청 칸에 넣었습니다.','info')}
 });
 $('chips').innerHTML=[...DESTS,'직접입력'].map(x=>`<button type="button">${esc(x)}</button>`).join('');
@@ -734,6 +757,7 @@ $('f-dept').addEventListener('change',showDept);
 function setDept(v){const own=!!v&&!DEPTS.includes(v);$('f-dept').value=v;$('f-dept').hidden=!own;$('f-dsel').value=own?'*':v}
 $('b-bell').onclick=()=>bellBox();
 $('b-reset').onclick=()=>{app.last=null;app.dept='';save();resetForm()};   /* 초기화: 기억한 내용까지 모두 지움 */$('b-cars').onclick=cars;
+$('hd-prev').onclick=()=>movePart(-1);$('hd-next').onclick=()=>movePart(1);$('hd-now').onclick=()=>goDay(new Date());
 $('d-prev').onclick=()=>{day.setDate(day.getDate()-1);drawTL()};$('d-next').onclick=()=>{day.setDate(day.getDate()+1);drawTL()};$('d-today').onclick=()=>{day=new Date();drawTL()};
 $('h-q').oninput=$('h-st').onchange=$('h-car').onchange=drawHist;$('l-m').onchange=$('l-car').onchange=drawLog;
 const tick=()=>{$('clock').textContent=new Date().toLocaleString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'})};
