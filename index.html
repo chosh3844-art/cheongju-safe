@@ -454,7 +454,7 @@ function drawCars(){
  $('xdot').style.background=!app.on?'#94a3b8':link==='ok'&&!w?'#34d399':link==='bad'?'#f87171':'#fbbf24';
  $('hint').textContent=!canSave&&!app.on?'저장이 막혀 있습니다. [백업]으로 보관해 주세요.':!app.on?`이 컴퓨터에 저장 중 · 마지막 엑셀 저장: ${app.excel||'없음'} · ${B}`:link==='ask'?`접속 비밀번호가 필요합니다. 위쪽 [실시간 저장]을 눌러 주세요${w?` · 저장 대기 ${w}건`:''}`:link==='bad'?`인터넷 연결 끊김 · 이 컴퓨터에 보관 중${w?` (저장 대기 ${w}건)`:''}`:w?`저장하는 중… (${w}건)`:link==='ok'?`실시간 저장됨 · ${seen} 확인`:'함께 쓰는 저장소를 확인하는 중…';
 }
-const DAY0=510,DAY1=1170;   /* 08:30, 19:30 (분) */
+const DAY0=510,DAY1=1050;   /* 08:30, 17:30 (분) */
 function drawTL(){
  $('tlday').textContent=day.toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'short'});
  const D=ymd(day),nowD=new Date(),now=dt(nowD),mi=s=>+s.slice(11,13)*60+ +s.slice(14,16),tx=m=>`${pad(Math.floor(m/60))}:${pad(m%60)}`;
