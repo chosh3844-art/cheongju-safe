@@ -287,7 +287,7 @@ function load(){
  let raw=null;try{raw=localStorage.getItem(KEY)}catch(e){canSave=false;return}
  if(!raw)return;
  let o=null;try{o=JSON.parse(raw)}catch(e){}
- if(valid(o)){app={...app,...o};app.list.forEach(d=>{if(/^CJ-\d{8}-\d{3}$/.test(d.id))d.id+='-'+rnd()})}
+ if(valid(o)){app={...app,...o};if(!app.linked)app.cars=app.cars.filter(v=>v.id!=='v-gr'+'andeur'&&v.id!=='v-io'+'niq');app.list.forEach(d=>{if(/^CJ-\d{8}-\d{3}$/.test(d.id))d.id+='-'+rnd()})}
  else{try{localStorage.setItem(KEY+'_손상본_'+Date.now(),raw)}catch(e){}toast('저장된 자료를 읽지 못했습니다. 원본은 따로 보관했으니 백업 파일로 복원해 주세요.','error')}
 }
 function save(){try{localStorage.setItem(KEY,JSON.stringify(app));canSave=true;return true}catch(e){canSave=false;toast('이 컴퓨터에 저장하지 못했습니다. 바로 [백업]을 눌러 파일로 보관해 주세요.','error');return false}}
