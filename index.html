@@ -181,6 +181,7 @@ td small{display:block;color:var(--sub);font-size:13px}
  .modal:has(.more){display:flex;align-items:flex-end;padding:0}.modal:has(.more) .box{max-width:none;width:100%;margin:0;padding-bottom:env(safe-area-inset-bottom);border-radius:20px 20px 0 0}
 }
 #bye{position:fixed;inset:0;z-index:95;background:#0009;display:grid;place-items:center;padding:20px}#bye>div{outline:none;background:#fff;border-radius:20px;width:100%;max-width:340px;padding:22px 16px 14px;text-align:center}#bye p{font-size:min(16.5px,4.7vw);letter-spacing:-.4px;font-weight:700;line-height:1.45;word-break:keep-all;color:#0f172a}#bye small{display:block;margin-top:10px;font-size:14px;color:#9f1239;word-break:keep-all}#bye>div>div{display:grid;grid-template-columns:1fr 1.06fr;gap:8px;margin-top:18px}#bye button{border:0;border-radius:12px;min-height:46px;font-size:16.5px;font-weight:700;background:#edf1f5;color:#0f172a}#bye #bye-y{background:#0b2545;color:#fff}
+.tel2{display:grid;grid-template-columns:1fr 1fr;gap:9px}.tel2 a{display:grid;justify-items:center;gap:1px;background:#be123c;color:#fff;border-radius:13px;padding:10px;font-size:14px;font-weight:600;text-decoration:none}.tel2 a+a{background:#1d4ed8}.tel2 b{font-size:25px;line-height:1.15}.tl1{display:flex;align-items:center;gap:8px;border:1px solid #dbe2ea;border-radius:13px;padding:10px 11px}.tl1>div{flex:1;min-width:0;display:grid;gap:1px;word-break:keep-all;overflow-wrap:anywhere}.tl1 b{font-size:15.5px}.tl1 span{color:#334155;font-size:15px}.tl1 small{color:#64748b;font-size:13px}.call{flex:none;display:flex;align-items:center;gap:5px;background:#047857;color:#fff;border-radius:10px;min-height:44px;padding:0 12px;font-weight:700;font-size:15px;text-decoration:none}.call svg{width:18px;height:18px}
 .qr{display:grid;justify-items:center;gap:6px}.qr svg{width:min(250px,64vw);height:auto;border:1px solid #cbd5e1;border-radius:12px}.qr b{font-size:17px}
 .more{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.more button{border:1px solid #dbe2ea;background:#f8fafc;border-radius:14px;min-height:88px;padding:10px 4px;display:grid;justify-items:center;align-content:center;gap:7px;font-size:14px;font-weight:700;color:#0f172a;line-height:1.3}.more svg{width:25px;height:25px;color:#1d4ed8}.more .inst{background:#ecfdf5;border-color:#6ee7b7}
 @media(max-width:480px){h1{font-size:17px}.chips button{font-size:13px;min-height:42px}.key .tip{display:none}}
@@ -592,9 +593,35 @@ const small=()=>innerWidth<=760;
 function view(v){document.body.dataset.v=v;document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.n===v));if(small())scrollTo(0,0)}
 /* 휴대폰 [더보기]: 위쪽에 있던 단추를 모두 모음 */
 function moreBox(){
- const I=[['b-app','앱 설치','<path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/>'],['b-bell',app.bell?'알림 바꾸기':'알림 받기','<path d="M6 10a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6M10 20h4"/>'],['b-qr','설치 큐알','<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2z"/>'],['b-cars','차량 추가·관리','#car'],['b-xl','실시간 저장','#ln'],['b-csv','엑셀용 저장','#dn'],['b-print','운행일지 인쇄','#prn'],['b-save','백업','#sv'],['b-load','복원','#up']].filter(x=>x[0]==='b-qr'||!$(x[0]).hidden);
+ const I=[['b-cars','차량 추가·관리','#car'],['b-bell',app.bell?'알림 바꾸기':'알림 받기','<path d="M6 10a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6M10 20h4"/>'],['b-tel','긴급연락처','<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>'],['b-qr','설치 큐알','<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2z"/>'],['b-xl','실시간 저장','#ln'],['b-csv','엑셀용 저장','#dn'],['b-print','운행일지 인쇄','#prn'],['b-save','백업','#sv'],['b-load','복원','#up'],['b-app','앱 설치','<path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/>']].filter(x=>['b-qr','b-tel'].includes(x[0])||!$(x[0]).hidden);
  modal('더보기',`<div class="more">${I.map(([id,t,p])=>`<button type="button" data-m="${id}" class="${id==='b-app'?'inst':''}"><svg class="i" viewBox="0 0 24 24">${p[0]==='#'?`<use href="${p}"/>`:p}</svg>${t}</button>`).join('')}</div>`,{sub:$('hint').textContent});
- $('modal').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{close();b.dataset.m==='b-qr'?qrBox():$(b.dataset.m).click()});
+ $('modal').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{close();b.dataset.m==='b-qr'?qrBox():b.dataset.m==='b-tel'?telBox():$(b.dataset.m).click()});
+}
+/* 긴급연락처: 차량목록 시트의 한 줄(v-contacts)에 저장되어 모든 직원에게 똑같이 나옴 */
+const TEL0=[{n:'보험사 사고 접수·긴급출동',p:'',m:''},{n:'생산지원팀 차량 담당자',p:'',m:''}],telOf=()=>app.tel&&Array.isArray(app.tel.list)?app.tel.list:TEL0;
+const telOp=()=>({k:'car',rev:app.tel.rev??null,d:{id:'v-contacts',name:'긴급연락처',plate:'(연락처)',type:'긴급연락처 저장용 (지우지 마세요)',odo:null,maint:true,tel:app.tel.list}});
+function telMix(r,sent){                              /* 저장소에서 온 연락처를 차량과 나눔 */
+ const x=r.cars.find(c=>c.d.id==='v-contacts'),a=r.res&&r.res.find(c=>c.id==='v-contacts');r.cars=r.cars.filter(c=>c!==x);if(r.res)r.res=r.res.filter(c=>c!==a);
+ const t=app.tel,more=t&&t.dirty&&sent&&sent!==JSON.stringify(t.list);   /* 보내는 사이에 또 고쳤는지 */
+ if(a&&!a.ok)toast('다른 사람이 먼저 연락처를 바꿨습니다. 최신 내용을 확인하고 다시 고쳐 주세요.','error');
+ if(more&&a&&a.ok){t.rev=x?x.rev:null;return}
+ if(t&&t.dirty&&!a)return;
+ app.tel=x?{rev:x.rev,list:x.d.tel||[],dirty:false}:null;
+}
+function telBox(){
+ const row=(n,p,m,b='')=>`<div class="tl1"><div><b>${esc(n)}</b><span>${p?esc(p):'번호를 아직 넣지 않았습니다'}</span>${m?`<small>${esc(m)}</small>`:''}</div>${b}${p?`<a class="call" href="tel:${esc(p.replace(/[^0-9+*#]/g,''))}" aria-label="${esc(n)}에 전화"><svg class="i" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>전화</a>`:''}</div>`;
+ modal('긴급연락처',`<div class="tel2"><a href="tel:119"><b>119</b>화재·구급</a><a href="tel:112"><b>112</b>경찰·교통사고</a></div>${telOf().map((t,i)=>row(t.n,t.p,t.m,`<button type="button" class="mini s" data-te="${i}">${t.p?'고치기':'번호 넣기'}</button>`)).join('')}<button type="button" class="btn p" data-te="-1">+ 연락처 추가</button>`,{sub:'누르면 전화 화면이 열립니다'});
+ $('modal').querySelectorAll('[data-te]').forEach(b=>b.onclick=()=>telEdit(+b.dataset.te));
+}
+function telEdit(i){
+ const old=JSON.stringify(telOf()[i]),t=telOf()[i]||{n:'',p:'',m:''};
+ const f=modal(i<0?'연락처 추가':'연락처 고치기',`<label class="f">이름 <em>*</em><input class="in" name="n" maxlength="30" value="${esc(t.n)}" placeholder="예: 정비소"></label><label class="f">전화번호 <em>*</em><input class="in" name="p" type="tel" inputmode="tel" maxlength="20" value="${esc(t.p)}" placeholder="숫자로 입력"></label><label class="f">메모<input class="in" name="m" maxlength="60" value="${esc(t.m)}" placeholder="예: 24시간 접수"></label><p class="note">저장하면 모든 직원 화면에 나옵니다. 개인 휴대폰 번호는 본인에게 먼저 물어보세요.</p><div class="ft">${i<0?'':'<button type="button" class="btn r" id="tdel" style="margin-right:auto">삭제</button>'}<button type="button" class="btn" id="tback">뒤로</button><button class="btn p">저장</button></div>`,{ok(){
+  const g=k=>f.elements[k].value.trim(),p=g('p');if(!g('n'))return toast('이름을 넣어 주세요.','error');
+  if(!/^[0-9+*#() -]{3,20}$/.test(p)||p.replace(/[^0-9]/g,'').length<3)return toast('전화번호를 숫자로 넣어 주세요.','error');
+  put({n:g('n'),p,m:g('m')},'연락처를 저장했습니다.')}});
+ const put=(v,msg)=>{const l=telOf().map(x=>({...x}));if(i>=0&&JSON.stringify(l[i])!==old){telBox();return toast('방금 다른 사람이 연락처를 바꿨습니다. 다시 확인해 주세요.','error')}
+  if(i<0)l.push(v);else if(v)l[i]=v;else l.splice(i,1);app.tel={rev:app.tel?app.tel.rev:null,list:l,dirty:true};save();telBox();toast(msg);sync()};
+ $('tback').onclick=telBox;if($('tdel'))$('tdel').onclick=()=>ask('연락처 삭제',`${t.n} 연락처를 지울까요? 모든 직원 화면에서 없어집니다.`,'삭제',()=>put(null,'연락처를 지웠습니다.'));
 }
 /* 다른 직원 휴대폰에 설치: 카메라로 비추면 설치 화면이 열림 */
 function qrBox(){
@@ -797,7 +824,7 @@ $('b-xlsx').onclick=logXlsx;
 let busy=false,again=false,link='',seen='',mark='',need='';
 const TK=['id','carId','user','dept','dest','purpose','start','end','startOdo','endOdo','leftAt','returnedAt','status','checks','note','createdAt','dev','won'],CK=['id','name','plate','type','odo','maint'];
 const clean=(o,k)=>{const r={};k.forEach(x=>r[x]=o[x]??(x==='maint'?false:x==='checks'?[]:/Odo$|^odo$|returnedAt|leftAt/.test(x)?null:''));return r};
-const waiting=()=>app.list.filter(d=>d.dirty).length+app.cars.filter(d=>d.dirty).length+(app.dels||[]).length;
+const waiting=()=>app.list.filter(d=>d.dirty).length+app.cars.filter(d=>d.dirty).length+(app.dels||[]).length+(app.tel&&app.tel.dirty?1:0);
 async function call(url,body){
  const c=new AbortController(),t=setTimeout(()=>c.abort(),30000);
  try{const r=await(await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({code:app.code,...body}),signal:c.signal})).json();if(r.need){const e=Error(r.need);e.need=r.need;throw e}if(!r.ok||(!r.same&&!Array.isArray(r.list)))throw 0;return r}finally{clearTimeout(t)}
@@ -808,13 +835,13 @@ async function sync(){
  busy=true;again=false;const url=LINK;let changed=false,no=[];
  try{
   if(app.linked!==url){                       // 처음 연결: 저장소에 있는 차량을 먼저 따르고, 이 컴퓨터의 내역은 모두 올림
-   const r=await call(url,{});
+   const r=await call(url,{});r.cars=r.cars.filter(c=>c.d.id!=='v-contacts');
    const has=new Set(r.cars.map(x=>x.d.id)),need=new Set(app.list.map(d=>d.carId));
    app.cars=app.cars.filter(v=>{const same=r.cars.find(x=>x.d.plate.replace(/\s/g,'')===v.plate.replace(/\s/g,''));if(same&&same.d.id!==v.id){app.list.forEach(d=>{if(d.carId===v.id)d.carId=same.d.id});return false}v.rev=null;v.dirty=!has.has(v.id)&&(!r.cars.length||need.has(v.id));return true});
    app.list.forEach(d=>{d.rev=null;d.dirty=d.keep=true});app.dels=[];app.linked=url;mark='';save();
   }
-  const ops=[...app.cars.filter(v=>v.dirty).map(v=>({k:'car',rev:v.rev??null,d:clean(v,CK)})),...app.list.filter(d=>d.dirty).map(d=>({k:'trip',keep:!!d.keep,rev:d.rev??null,d:clean(d,TK)})),...(app.dels||[]).map(id=>({k:'car',del:true,d:{id}}))];
-  const r=await call(url,{ops,mark});
+  const ops=[...app.cars.filter(v=>v.dirty).map(v=>({k:'car',rev:v.rev??null,d:clean(v,CK)})),...app.list.filter(d=>d.dirty).map(d=>({k:'trip',keep:!!d.keep,rev:d.rev??null,d:clean(d,TK)})),...(app.dels||[]).map(id=>({k:'car',del:true,d:{id}})),...(app.tel&&app.tel.dirty?[telOp()]:[])],telSent=app.tel&&app.tel.dirty?JSON.stringify(app.tel.list):'';
+  const r=await call(url,{ops,mark});if(!r.same)telMix(r,telSent);
   if(!r.same){
    changed=true;
    if(!r.list.length&&!ops.length&&app.list.length){app.list.forEach(d=>{d.rev=null;d.dirty=d.keep=true});app.cars.forEach(v=>{v.rev=null;v.dirty=true});mark='';again=true}   // 시트가 통째로 지워졌으면 이 컴퓨터 자료로 되살림
