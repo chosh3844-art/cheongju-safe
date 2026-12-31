@@ -28,5 +28,13 @@
    "type": "image/png",
    "purpose": "maskable"
   }
+ ],
+ "prefer_related_applications": false,
+ "related_applications": [
+  {
+   "platform": "webapp",
+   "url": "https://chosh3844-art.github.io/cheongju-safe/manifest.json",
+   "id": "https://chosh3844-art.github.io/cheongju-safe/"
+  }
  ]
 }

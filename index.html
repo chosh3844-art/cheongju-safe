@@ -111,6 +111,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--blue);flex:none;m
 .big{display:grid;gap:4px;text-align:center;background:#ecfdf5;border:1px solid #8fdcbb;border-radius:12px;padding:16px;font-size:17px}.big b{font-size:21px}.big strong{font-size:23px;color:#065f46}.who{background:#fef3c7;color:#713f12;border-radius:8px;padding:6px 11px;font-size:14px}
 .bellb{border:0;background:none;color:#475569;text-decoration:underline;text-underline-offset:3px;padding:4px;font-size:14px;width:100%}.bellb.on{color:#065f46}
 .instb{background:#eff6ff;border-bottom:1px solid #bfd6fb;color:#1e3a8a;font-size:15px}.instb .wrap{display:flex;gap:8px 14px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding-top:10px;padding-bottom:10px}.instb .wrap>span{flex:1 1 220px}
+.tools #b-app{background:#16a34a;border-color:#4ade80;color:#fff}.tools #b-app[hidden]{display:none}.steps{margin:0;padding-left:22px;display:grid;gap:9px;font-size:16px}
 .ev.reserved{background:#2563eb}.ev.active{background:var(--green)}.ev.completed{background:#64748b}.ev.late{background:var(--red)}
 .now{position:absolute;top:0;bottom:0;width:2px;background:#e11d48;z-index:3;pointer-events:none}
 table{width:100%;border-collapse:collapse;font-size:14.5px}
@@ -184,6 +185,7 @@ td small{display:block;color:var(--sub);font-size:13px}
   <p>안전한 운행이 청주공장의 힘입니다. &nbsp;|&nbsp; <b id="clock"></b></p></div></div>
  <div class="sum"><span id="s-free"></span><span><i class="dot" style="background:#60a5fa"></i>운행중<b id="s-active">0대</b></span><span><i class="dot" style="background:#fbbf24"></i>정비중<b id="s-maint">0대</b></span></div>
  <div class="tools">
+  <button id="b-app" hidden><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg>앱 설치</button>
   <button id="b-xl"><svg class="i"><use href="#ln"/></svg>실시간 저장<i class="dot" id="xdot" style="margin:0"></i></button>
   <button id="b-print"><svg class="i"><use href="#prn"/></svg>운행일지 인쇄</button>
   <button id="b-csv"><svg class="i"><use href="#dn"/></svg>엑셀용 저장</button>
@@ -336,18 +338,38 @@ async function bellWith(){
 const UA=navigator.userAgent,isKakao=/KAKAOTALK/i.test(UA),isAnd=/Android/i.test(UA),isIos=/iPhone|iPad|iPod/i.test(UA),inApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 let instEv=null;
 function toChrome(){const u=PAGE+'?app=1';try{location.href=isAnd?'intent://'+u.replace('https://','')+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(u)+';end':'kakaotalk://web/openExternal?url='+encodeURIComponent(u)}catch(e){}}
+let shut=false,had=false;
+const realChrome=/Chrome\/\d/.test(UA)&&!/SamsungBrowser|EdgA|OPR|; wv\)|KAKAOTALK|NAVER|Whale|DaumApps/i.test(UA);
+const canShow=()=>!framed&&!inApp()&&location.protocol!=='file:';
+async function doInst(){const e=instEv;if(!e)return false;instEv=null;e.prompt();const r=await e.userChoice.catch(()=>({}));if(r.outcome==='accepted'){$('inst').hidden=true;toast('설치하고 있습니다. 잠시 뒤 앱 목록에서 [안전운행]을 찾아 주세요.')}else toast('설치를 취소했습니다. 다시 하려면 새로 고침한 뒤 [앱 설치]를 눌러 주세요.','info');return true}
+async function installed(){try{return navigator.getInstalledRelatedApps?(await navigator.getInstalledRelatedApps()).length>0:false}catch(e){return false}}
+/* [앱 설치] 단추: 바로 설치할 수 있으면 설치 창을, 아니면 그 휴대폰에 맞는 방법을 보여 줌 */
+async function instBox(){
+ if(instEv)return doInst();
+ if(isKakao)return toChrome();
+ const b=$('b-app');b.disabled=true;for(let i=0;i<10&&!instEv;i++)await new Promise(r=>setTimeout(r,200));b.disabled=false;
+ const ft='<div class="ft"><button type="button" class="btn" data-x>닫기</button></div>';
+ if(instEv){modal('앱 설치',`<p>아래 단추를 누르면 설치 창이 뜹니다. 거기에서 <b>[설치]</b>를 한 번 더 눌러 주세요.</p><button class="btn p wide">이 ${phone?'휴대폰':'컴퓨터'}에 설치</button>${ft}`,{ok(){doInst();close()}});return}
+ if(had||await installed())return modal('이미 설치되어 있습니다',`<p>${phone?'휴대폰 앱 목록':'컴퓨터 시작 메뉴'}에서 <b>[안전운행]</b>을 찾아 눌러 주세요.</p><p class="note">찾을 수 없으면 앱을 지운 뒤 이 화면을 새로 고침하고 다시 설치해 주세요.</p>${ft}`);
+ if(isIos)return modal('아이폰에 설치',`<ol class="steps"><li>사파리로 이 화면을 엽니다.</li><li>아래쪽 <b>공유 단추</b>(네모에서 위로 나가는 화살표)를 누릅니다.</li><li><b>[홈 화면에 추가]</b>를 누르고 <b>[추가]</b>를 누릅니다.</li></ol>${ft}`);
+ if(isAnd&&!realChrome)return modal('크롬에서 설치해 주세요',`<p>지금 화면은 크롬이 아니어서 설치 단추가 나오지 않습니다. 아래 단추를 누르면 크롬으로 열립니다. 거기에서 위쪽 <b>[앱 설치]</b>를 다시 눌러 주세요.</p><button type="button" class="btn p wide" id="i-cr">크롬으로 열기</button>${ft}`),$('i-cr').onclick=toChrome;
+ if(isAnd)return modal('휴대폰에 설치',`<ol class="steps"><li>크롬 오른쪽 위의 <b>점 세 개</b>를 누릅니다.</li><li><b>[홈 화면에 추가]</b> 또는 <b>[앱 설치]</b>를 누릅니다.</li><li>뜨는 창에서 <b>[설치]</b>를 누릅니다.</li></ol><p class="note">점 세 개가 없으면 다른 앱 안에서 열린 화면입니다. 아래 단추로 크롬에서 다시 열어 주세요.</p><button type="button" class="btn p wide" id="i-cr">크롬에서 다시 열기</button>${ft}`),$('i-cr').onclick=toChrome;
+ modal('컴퓨터에 설치',`<ol class="steps"><li>크롬 주소 칸 <b>오른쪽 끝의 설치 그림</b>(화면에 화살표)을 누릅니다.</li><li>안 보이면 오른쪽 위 점 세 개에서 <b>[전송, 저장, 공유]</b>를 누르고 <b>[페이지를 앱으로 설치]</b>를 누릅니다.</li></ol>${ft}`);
+}
 function instBar(){
- const el=$('inst'),no=framed||inApp()||app.noInst||location.protocol==='file:';
- const show=(t,b,go)=>{el.innerHTML=`<div class="wrap"><span>${t}</span><span style="flex:none;display:flex;gap:8px">${b?`<button class="btn p" id="i-go">${b}</button>`:''}${isKakao?'':'<button class="btn" id="i-no">닫기</button>'}</span></div>`;el.hidden=false;if(b)$('i-go').onclick=go;if($('i-no'))$('i-no').onclick=()=>{app.noInst=true;save();el.hidden=true}};
+ $('b-app').hidden=!canShow();
+ const el=$('inst'),no=framed||inApp()||shut||location.protocol==='file:';
+ const show=(t,b,go)=>{el.innerHTML=`<div class="wrap"><span>${t}</span><span style="flex:none;display:flex;gap:8px">${b?`<button class="btn p" id="i-go">${b}</button>`:''}${isKakao?'':'<button class="btn" id="i-no">닫기</button>'}</span></div>`;el.hidden=false;if(b)$('i-go').onclick=go;if($('i-no'))$('i-no').onclick=()=>{shut=true;el.hidden=true}};
  if(isKakao&&!framed)return show(`<b>카톡 안에서는 알림과 설치가 되지 않습니다.</b> ${isIos?'사파리':'크롬'}에서 열어 주세요.`,isIos?'밖에서 열기':'크롬으로 열기',toChrome);
  if(no){el.hidden=true;return}
- if(instEv)return show(`<b>이 ${phone?'휴대폰':'컴퓨터'}에 앱으로 설치</b>하면 그림을 눌러 바로 열 수 있습니다.`,'설치',async()=>{const e=instEv;instEv=null;e.prompt();const r=await e.userChoice.catch(()=>({}));if(r.outcome==='accepted'){el.hidden=true;toast('앱을 설치했습니다. 앱 목록에서 [안전운행]을 찾아 주세요.')}else el.hidden=true});
+ if(instEv)return show(`<b>이 ${phone?'휴대폰':'컴퓨터'}에 앱으로 설치</b>하면 그림을 눌러 바로 열 수 있습니다.`,'설치',()=>{el.hidden=true;doInst()});
  if(isIos)return show('<b>아이폰에 설치:</b> 아래쪽 공유 단추를 누르고 [홈 화면에 추가]를 골라 주세요. 알림도 그 뒤에 켤 수 있습니다.');
- if(isAnd)return show('<b>휴대폰에 설치:</b> 오른쪽 위 점 세 개를 누르고 [홈 화면에 추가] 또는 [앱 설치]를 골라 주세요.');
+ if(isAnd)return show('<b>휴대폰에 앱으로 설치</b>하면 그림을 눌러 바로 열 수 있습니다.','앱 설치',instBox);
  el.hidden=true;
 }
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;instBar()});addEventListener('appinstalled',()=>{instEv=null;$('inst').hidden=true});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;instBar()});addEventListener('appinstalled',()=>{instEv=null;had=true;$('inst').hidden=true});
 function startApp(){
+ $('b-app').onclick=instBox;$('b-app').hidden=!canShow();
  if(location.protocol==='https:'||location.hostname==='localhost')if('serviceWorker' in navigator&&!framed)navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{});
  if(isKakao&&!framed){instBar();setTimeout(toChrome,600)}else setTimeout(instBar,1500);
 }
