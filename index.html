@@ -423,7 +423,7 @@ let instEv=null;
 function toChrome(){const u=PAGE+'?app=1';try{location.href=isAnd?'intent://'+u.replace('https://','')+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(u)+';end':'kakaotalk://web/openExternal?url='+encodeURIComponent(u)}catch(e){}}
 let shut=false,had=false;
 const realChrome=/Chrome\/\d/.test(UA)&&!/SamsungBrowser|EdgA|OPR|; wv\)|KAKAOTALK|NAVER|Whale|DaumApps/i.test(UA);
-const canShow=()=>!framed&&!inApp()&&location.protocol!=='file:';
+const canShow=()=>phone&&!framed&&!inApp()&&location.protocol!=='file:';
 async function doInst(){const e=instEv;if(!e)return false;instEv=null;e.prompt();const r=await e.userChoice.catch(()=>({}));if(r.outcome==='accepted'){$('inst').hidden=true;toast('설치하고 있습니다. 잠시 뒤 앱 목록에서 [청주 안전운행]을 찾아 주세요.')}else toast('설치를 취소했습니다. 다시 하려면 새로 고침한 뒤 [앱 설치]를 눌러 주세요.','info');return true}
 async function installed(){try{return navigator.getInstalledRelatedApps?(await navigator.getInstalledRelatedApps()).length>0:false}catch(e){return false}}
 /* [앱 설치] 단추: 바로 설치할 수 있으면 설치 창을, 아니면 그 휴대폰에 맞는 방법을 보여 줌 */
@@ -441,7 +441,7 @@ async function instBox(){
 }
 function instBar(){
  $('b-app').hidden=$('b-app2').hidden=!canShow();
- const el=$('inst'),no=framed||inApp()||shut||location.protocol==='file:';
+ const el=$('inst'),no=!phone||framed||inApp()||shut||location.protocol==='file:';
  const show=(t,b,go)=>{el.innerHTML=`<div class="wrap"><span>${t}</span><span style="flex:none;display:flex;gap:8px">${b?`<button class="btn p" id="i-go">${b}</button>`:''}${isKakao?'':'<button class="btn" id="i-no">닫기</button>'}</span></div>`;el.hidden=false;if(b)$('i-go').onclick=go;if($('i-no'))$('i-no').onclick=()=>{shut=true;el.hidden=true}};
  if(isKakao&&!framed)return show(`<b>카톡 안에서는 알림과 설치가 되지 않습니다.</b> ${isIos?'사파리':'크롬'}에서 열어 주세요.`,isIos?'밖에서 열기':'크롬으로 열기',toChrome);
  if(no){el.hidden=true;return}
