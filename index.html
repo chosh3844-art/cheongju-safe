@@ -238,8 +238,8 @@ td small{display:block;color:var(--sub);font-size:13px}
   <div class="empty" id="h-0">해당하는 배차 내역이 없습니다.</div>
  </section>
  <section id="log" class="card" hidden>
-  <div id="ptitle"><div><h2>청주공장 안전운행 통합관리 · 월별 운행일지</h2><div>조회 월: <span id="p-m"></span> · 차량: <span id="p-c"></span> · 관리부서: 생산지원팀</div></div><div class="R">안전한 운행이 청주공장의 힘입니다.<br>출력일시: <span id="p-now"></span></div></div>
-  <div class="bar np"><div><b>조회 월</b><input type="month" id="l-m" class="in" aria-label="조회 월"><select id="l-car" class="in" aria-label="차량"></select></div><div><button class="btn g" id="b-xlsx">차량별 엑셀 저장</button><button class="btn n" id="b-print2">운행일지 인쇄</button></div></div>
+  <div id="ptitle"><div><h2>청주공장 안전운행 통합관리 · 월별 운행일지</h2><div>조회 월: <span id="p-m"></span> · 차량: <span id="p-c"></span> · 인원: <span id="p-u"></span> · 관리부서: 생산지원팀</div></div><div class="R">안전한 운행이 청주공장의 힘입니다.<br>출력일시: <span id="p-now"></span></div></div>
+  <div class="bar np"><div><b>조회 월</b><input type="month" id="l-m" class="in" aria-label="조회 월"><select id="l-car" class="in" aria-label="차량"></select><select id="l-us" class="in" aria-label="인원"></select></div><div><button class="btn g" id="b-xlsx">차량별 엑셀 저장</button><button class="btn n" id="b-print2">운행일지 인쇄</button></div></div>
   <div class="scroll"><table><thead><tr><th class="C">날짜</th><th>차량(번호)</th><th>운전자</th><th>부서</th><th>목적지</th><th class="C">출발시간</th><th class="C">복귀시간</th><th class="R">출발(km)</th><th class="R">복귀(km)</th><th class="R">주행(km)</th><th>비고</th></tr></thead><tbody id="l-b"></tbody><tfoot><tr><td colspan="9" class="R">월별 운행 합계 (반납완료 <span id="l-n">0</span>건)</td><td class="R nw"><span id="l-km">0</span> km</td><td></td></tr></tfoot></table></div>
  </section>
 </div>
@@ -495,11 +495,14 @@ function drawHist(){
 function fitLog(){const e=document.querySelector('#log .scroll');if($('log').hidden)return;const top=e.getBoundingClientRect().top+scrollY;e.style.maxHeight=Math.max(240,innerHeight-top-24)+'px'}
 addEventListener('resize',fitLog);
 function drawLog(){
- const m=$('l-m').value,cv=$('l-car').value;
- const l=app.list.filter(d=>(d.status==='completed'||E(d)==='active')&&(!m||S(d).startsWith(m))&&(!cv||d.carId===cv)).sort((a,b)=>S(a)<S(b)?-1:1);
+ const m=$('l-m').value,cv=$('l-car').value,us=$('l-us'),who=us.value;
+ const inM=app.list.filter(d=>(d.status==='completed'||E(d)==='active')&&(!m||S(d).startsWith(m))&&(!cv||d.carId===cv)),names=[...new Set([...inM.map(d=>d.user.trim()),who].filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ko'));
+ const opts='<option value="">인원: 전체</option>'+names.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');if(us.dataset.h!==opts){us.innerHTML=opts;us.dataset.h=opts;us.value=who}
+ $('p-u').textContent=who||'전체';
+ const l=inM.filter(d=>!who||d.user.trim()===who).sort((a,b)=>S(a)<S(b)?-1:1);
  let sum=0,cnt=0;
  $('l-b').innerHTML=l.map(d=>{const v=carOf(d.carId),km=dist(d);if(d.status==='completed'){cnt++;sum+=km||0}
-  return`<tr><td class="C nw">${S(d).slice(5,10)}</td><td>${esc(v.name)} (${esc(v.plate)})</td><td>${esc(d.user)}</td><td>${esc(d.dept)}</td><td>${esc(d.dest)}</td><td class="C nw">${hm(S(d))}</td><td class="C nw">${d.returnedAt?(d.returnedAt.slice(0,10)===S(d).slice(0,10)?hm(d.returnedAt):mdhm(d.returnedAt)):'-'}</td><td class="R">${d.startOdo==null?'-':n(d.startOdo)}</td><td class="R">${d.endOdo==null?'-':n(d.endOdo)}</td><td class="R"><b>${km==null?'반납 전':n(km)}</b></td><td>${esc([d.purpose,d.note].filter(Boolean).join(' / ')||'-')}</td></tr>`}).join('')||'<tr><td colspan="11" class="empty">해당 월의 운행 기록이 없습니다.</td></tr>';
+  return`<tr><td class="C nw">${S(d).slice(5,10)}</td><td>${esc(v.name)} (${esc(v.plate)})</td><td>${esc(d.user)}</td><td>${esc(d.dept)}</td><td>${esc(d.dest)}</td><td class="C nw">${hm(S(d))}</td><td class="C nw">${d.returnedAt?(d.returnedAt.slice(0,10)===S(d).slice(0,10)?hm(d.returnedAt):mdhm(d.returnedAt)):'-'}</td><td class="R">${d.startOdo==null?'-':n(d.startOdo)}</td><td class="R">${d.endOdo==null?'-':n(d.endOdo)}</td><td class="R"><b>${km==null?'반납 전':n(km)}</b></td><td>${esc([d.purpose,d.note].filter(Boolean).join(' / ')||'-')}</td></tr>`}).join('')||`<tr><td colspan="11" class="empty">${who?esc(who)+'님의 ':'해당 월의 '}운행 기록이 없습니다.</td></tr>`;
  $('l-n').textContent=cnt;$('l-km').textContent=n(sum);
  $('p-m').textContent=m?`${m.slice(0,4)}년 ${+m.slice(5)}월`:'전체';$('p-c').textContent=cv?`${carOf(cv).name} (${carOf(cv).plate})`:'전체';
 }
@@ -620,16 +623,18 @@ function zip(files){
  return[...out,...dir,new Uint8Array(e.buffer)];
 }
 const XT='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
-function buildXlsx(m,cv,whole,keep){
- const cs=app.cars.filter(v=>!cv||v.id===cv),mt=m?`${m.slice(0,4)}년 ${+m.slice(5)}월`:'전체';
+function buildXlsx(m,cv,whole,keep,who){
+ const hit=(v,d)=>d.carId===v.id&&(d.status==='completed'||E(d)==='active')&&(!m||S(d).startsWith(m))&&(!who||d.user.trim()===who);
+ let cs=app.cars.filter(v=>!cv||v.id===cv);if(who){const z=cs.filter(v=>app.list.some(d=>hit(v,d)));if(z.length)cs=z}
+ const mt=m?`${m.slice(0,4)}년 ${+m.slice(5)}월`:'전체';
  const x=t=>esc(String(t??'').replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'')),H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n',NS='http://schemas.openxmlformats.org/spreadsheetml/2006/main',RN='http://schemas.openxmlformats.org/officeDocument/2006/relationships',PK='http://schemas.openxmlformats.org/package/2006/';
  const T=(c,r,t,st)=>`<c r="${c}${r}" s="${st}" t="inlineStr"><is><t xml:space="preserve">${x(t)}</t></is></c>`,N=(c,r,v,st)=>v==null||v===''?`<c r="${c}${r}" s="${st}"/>`:`<c r="${c}${r}" s="${st}"><v>${v}</v></c>`;
  const used=whole?['전체 배차내역','저장자료']:[],names=cs.map(v=>{const b=`${v.name} ${v.plate}`.replace(/[\\\/?*\[\]:']/g,' ').trim().slice(0,27);let k=b,i=2;while(used.includes(k.toLowerCase()))k=b+' '+i++;used.push(k.toLowerCase());return k});
  let total=0;
  const sheets=cs.map(v=>{
-  const l=app.list.filter(d=>d.carId===v.id&&(d.status==='completed'||E(d)==='active')&&(!m||S(d).startsWith(m))).sort((a,b)=>S(a)<S(b)?-1:1);total+=l.length;
+  const l=app.list.filter(d=>hit(v,d)).sort((a,b)=>S(a)<S(b)?-1:1);total+=l.length;
   const rows=[`<row r="1" ht="30" customHeight="1">${T('A',1,'청주공장 안전운행 통합관리 · 차량 운행일지',1)}</row>`,
-   `<row r="2" ht="20" customHeight="1">${T('A',2,`차량: ${v.name} (${v.plate})   ·   조회 월: ${mt}   ·   관리부서: 생산지원팀   ·   출력일: ${ymd(new Date())}`,2)}</row>`,
+   `<row r="2" ht="20" customHeight="1">${T('A',2,`차량: ${v.name} (${v.plate})   ·   조회 월: ${mt}${who?'   ·   인원: '+who:''}   ·   관리부서: 생산지원팀   ·   출력일: ${ymd(new Date())}`,2)}</row>`,
    `<row r="4" ht="24" customHeight="1">${['날짜','출발시간','복귀시간','운전자','부서','목적지','출발(km)','복귀(km)','주행(km)','비고'].map((h,i)=>T('ABCDEFGHIJ'[i],4,h,3)).join('')}</row>`];
   let r=5,sum=0;
   for(const d of l){const ser=Math.round(Date.UTC(+S(d).slice(0,4),S(d).slice(5,7)-1,+S(d).slice(8,10))/864e5)+25569,bk=d.returnedAt?(d.returnedAt.slice(0,10)===S(d).slice(0,10)?hm(d.returnedAt):mdhm(d.returnedAt)):'반납 전';sum+=dist(d)||0;
@@ -660,8 +665,8 @@ function buildXlsx(m,cv,whole,keep){
  return{parts:zip(files),total,n:cs.length,name:cs[0]&&cs[0].name};
 }
 function logXlsx(){
- const m=$('l-m').value,cv=$('l-car').value,r=buildXlsx(m,cv);
- down(`청주공장_차량별운행일지_${m||'전체'}${cv?'_'+r.name:''}.xlsx`,r.parts,XT);
+ const m=$('l-m').value,cv=$('l-car').value,who=$('l-us').value,r=buildXlsx(m,cv,false,undefined,who);
+ down(`청주공장_차량별운행일지_${m||'전체'}${cv?'_'+r.name:''}${who?'_'+who.replace(/[^0-9A-Za-z가-힣]/g,''):''}.xlsx`,r.parts,XT);
  toast(r.total?`차량 ${r.n}대의 운행일지를 엑셀로 저장했습니다.`:'이 달의 운행 기록이 없어 빈 양식으로 저장했습니다.',r.total?'success':'info');
 }
 $('b-xlsx').onclick=logXlsx;
@@ -763,7 +768,7 @@ $('b-bell').onclick=()=>bellBox();
 $('b-reset').onclick=()=>{app.last=null;app.dept='';save();resetForm()};   /* 초기화: 기억한 내용까지 모두 지움 */$('b-cars').onclick=cars;
 $('hd-prev').onclick=()=>movePart(-1);$('hd-next').onclick=()=>movePart(1);$('hd-now').onclick=()=>goDay(new Date());
 $('d-prev').onclick=()=>{day.setDate(day.getDate()-1);drawTL()};$('d-next').onclick=()=>{day.setDate(day.getDate()+1);drawTL()};$('d-today').onclick=()=>{day=new Date();drawTL()};
-$('h-q').oninput=$('h-st').onchange=$('h-car').onchange=drawHist;$('l-m').onchange=$('l-car').onchange=drawLog;
+$('h-q').oninput=$('h-st').onchange=$('h-car').onchange=drawHist;$('l-m').onchange=$('l-car').onchange=$('l-us').onchange=drawLog;
 const tick=()=>{$('clock').textContent=new Date().toLocaleString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'})};
 load();if(!app.dev){app.dev='D'+key(20);save()}bellText();$('l-m').value=ymd(new Date()).slice(0,7);draw();resetForm();tick();startXl();startApp();setTimeout(()=>{newWins();bellCheck()},4000);
 setInterval(()=>{tick();drawCars();drawTL();drawHist();checkForm()},30000);
