@@ -7,6 +7,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#0b2545">
+<meta name="apple-mobile-web-app-title" content="청주 안전운행">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>청주공장 안전운행 통합관리</title>
 <style>
@@ -341,7 +342,7 @@ function toChrome(){const u=PAGE+'?app=1';try{location.href=isAnd?'intent://'+u.
 let shut=false,had=false;
 const realChrome=/Chrome\/\d/.test(UA)&&!/SamsungBrowser|EdgA|OPR|; wv\)|KAKAOTALK|NAVER|Whale|DaumApps/i.test(UA);
 const canShow=()=>!framed&&!inApp()&&location.protocol!=='file:';
-async function doInst(){const e=instEv;if(!e)return false;instEv=null;e.prompt();const r=await e.userChoice.catch(()=>({}));if(r.outcome==='accepted'){$('inst').hidden=true;toast('설치하고 있습니다. 잠시 뒤 앱 목록에서 [안전운행]을 찾아 주세요.')}else toast('설치를 취소했습니다. 다시 하려면 새로 고침한 뒤 [앱 설치]를 눌러 주세요.','info');return true}
+async function doInst(){const e=instEv;if(!e)return false;instEv=null;e.prompt();const r=await e.userChoice.catch(()=>({}));if(r.outcome==='accepted'){$('inst').hidden=true;toast('설치하고 있습니다. 잠시 뒤 앱 목록에서 [청주 안전운행]을 찾아 주세요.')}else toast('설치를 취소했습니다. 다시 하려면 새로 고침한 뒤 [앱 설치]를 눌러 주세요.','info');return true}
 async function installed(){try{return navigator.getInstalledRelatedApps?(await navigator.getInstalledRelatedApps()).length>0:false}catch(e){return false}}
 /* [앱 설치] 단추: 바로 설치할 수 있으면 설치 창을, 아니면 그 휴대폰에 맞는 방법을 보여 줌 */
 async function instBox(){
@@ -350,7 +351,7 @@ async function instBox(){
  const b=$('b-app');b.disabled=true;for(let i=0;i<10&&!instEv;i++)await new Promise(r=>setTimeout(r,200));b.disabled=false;
  const ft='<div class="ft"><button type="button" class="btn" data-x>닫기</button></div>';
  if(instEv){modal('앱 설치',`<p>아래 단추를 누르면 설치 창이 뜹니다. 거기에서 <b>[설치]</b>를 한 번 더 눌러 주세요.</p><button class="btn p wide">이 ${phone?'휴대폰':'컴퓨터'}에 설치</button>${ft}`,{ok(){doInst();close()}});return}
- if(had||await installed())return modal('이미 설치되어 있습니다',`<p>${phone?'휴대폰 앱 목록':'컴퓨터 시작 메뉴'}에서 <b>[안전운행]</b>을 찾아 눌러 주세요.</p><p class="note">찾을 수 없으면 앱을 지운 뒤 이 화면을 새로 고침하고 다시 설치해 주세요.</p>${ft}`);
+ if(had||await installed())return modal('이미 설치되어 있습니다',`<p>${phone?'휴대폰 앱 목록':'컴퓨터 시작 메뉴'}에서 <b>[청주 안전운행]</b>을 찾아 눌러 주세요.</p><p class="note">찾을 수 없으면 앱을 지운 뒤 이 화면을 새로 고침하고 다시 설치해 주세요.</p>${ft}`);
  if(isIos)return modal('아이폰에 설치',`<ol class="steps"><li>사파리로 이 화면을 엽니다.</li><li>아래쪽 <b>공유 단추</b>(네모에서 위로 나가는 화살표)를 누릅니다.</li><li><b>[홈 화면에 추가]</b>를 누르고 <b>[추가]</b>를 누릅니다.</li></ol>${ft}`);
  if(isAnd&&!realChrome)return modal('크롬에서 설치해 주세요',`<p>지금 화면은 크롬이 아니어서 설치 단추가 나오지 않습니다. 아래 단추를 누르면 크롬으로 열립니다. 거기에서 위쪽 <b>[앱 설치]</b>를 다시 눌러 주세요.</p><button type="button" class="btn p wide" id="i-cr">크롬으로 열기</button>${ft}`),$('i-cr').onclick=toChrome;
  if(isAnd)return modal('휴대폰에 설치',`<ol class="steps"><li>크롬 오른쪽 위의 <b>점 세 개</b>를 누릅니다.</li><li><b>[홈 화면에 추가]</b> 또는 <b>[앱 설치]</b>를 누릅니다.</li><li>뜨는 창에서 <b>[설치]</b>를 누릅니다.</li></ol><p class="note">점 세 개가 없으면 다른 앱 안에서 열린 화면입니다. 아래 단추로 크롬에서 다시 열어 주세요.</p><button type="button" class="btn p wide" id="i-cr">크롬에서 다시 열기</button>${ft}`),$('i-cr').onclick=toChrome;

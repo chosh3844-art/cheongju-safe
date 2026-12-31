@@ -1,7 +1,7 @@
 {
  "id": "/cheongju-safe/",
- "name": "청주공장 안전운행 통합관리",
- "short_name": "안전운행",
+ "name": "청주 안전운행",
+ "short_name": "청주 안전운행",
  "description": "하이트진로 청주공장 업무용 차량 배차 신청",
  "lang": "ko",
  "start_url": "./",
