@@ -180,6 +180,7 @@ td small{display:block;color:var(--sub);font-size:13px}
  #nav #n-dot{position:absolute;top:5px;left:calc(50% + 11px);width:9px;height:9px;border-radius:50%;border:1.5px solid #fff}
  .modal:has(.more){display:flex;align-items:flex-end;padding:0}.modal:has(.more) .box{max-width:none;width:100%;margin:0;padding-bottom:env(safe-area-inset-bottom);border-radius:20px 20px 0 0}
 }
+#bye{position:fixed;inset:0;z-index:95;background:#0009;display:grid;place-items:center;padding:20px}#bye>div{background:#fff;border-radius:26px;width:100%;max-width:400px;padding:40px 20px 24px;text-align:center}#bye p{font-size:19px;font-weight:700;line-height:1.45;word-break:keep-all;color:#0f172a}#bye small{display:block;margin-top:10px;font-size:14px;color:#9f1239;word-break:keep-all}#bye>div>div{display:grid;grid-template-columns:1fr 1.06fr;gap:9px;margin-top:34px}#bye button{border:0;border-radius:18px;min-height:56px;font-size:18px;font-weight:700;background:#edf1f5;color:#0f172a}#bye #bye-y{background:#0b2545;color:#fff}
 .qr{display:grid;justify-items:center;gap:6px}.qr svg{width:min(250px,64vw);height:auto;border:1px solid #cbd5e1;border-radius:12px}.qr b{font-size:17px}
 .more{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.more button{border:1px solid #dbe2ea;background:#f8fafc;border-radius:14px;min-height:88px;padding:10px 4px;display:grid;justify-items:center;align-content:center;gap:7px;font-size:14px;font-weight:700;color:#0f172a;line-height:1.3}.more svg{width:25px;height:25px;color:#1d4ed8}.more .inst{background:#ecfdf5;border-color:#6ee7b7}
 @media(max-width:480px){h1{font-size:17px}.chips button{font-size:13px;min-height:42px}.key .tip{display:none}}
@@ -273,6 +274,7 @@ td small{display:block;color:var(--sub);font-size:13px}
 <nav id="nav" aria-label="아래쪽 단추"><button data-n="status"><svg class="i"><use href="#act"/></svg>현황</button><button data-n="hist"><svg class="i"><use href="#list"/></svg>배차 내역</button><button data-n="form" class="go"><i><svg class="i"><use href="#car"/></svg></i>배차 신청</button><button data-n="log"><svg class="i"><use href="#doc"/></svg>운행일지</button><button data-n="more"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>더보기<i id="n-dot"></i></button></nav>
 <div id="modal"></div>
 <script>
+const quitApp=window.close.bind(window);   // 아래 close()와 이름이 겹쳐 먼저 챙겨 둠
 {
 /* ───────── 고쳐 쓰는 곳 ───────── */
 const DESTS=['청주세무서'];            // 목적지 단추 (직접입력은 자동으로 맨 뒤에 붙음)
@@ -602,6 +604,32 @@ function qrBox(){
 }
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{const v=b.dataset.n;v==='more'?moreBox():v==='form'?view('form'):show(v)});
 function show(t){view(t);tab=t;$('t-status').hidden=t!=='status';$('hist').hidden=t!=='hist';$('log').hidden=t!=='log';document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));fitLog()}
+
+/* ───────── 설치한 휴대폰 앱에서 뒤로 단추 ─────────
+   열린 창이 있으면 그 창을 닫고, 다른 화면이면 현황으로, 현황에서는 종료할지 물음 */
+let guard=null;
+function onBack(){
+ guard=null;
+ if($('bye'))return byeClose();
+ if($('modal').innerHTML){close();return arm()}
+ if(document.body.dataset.v&&document.body.dataset.v!=='status'){show('status');return arm()}
+ const w=waiting(),b=document.createElement('div');b.id='bye';
+ b.innerHTML=`<div role="alertdialog" aria-modal="true" aria-labelledby="bye-t"><p id="bye-t">청주 안전운행 앱을 종료하시겠습니까?</p>${w?`<small>아직 저장 중인 내용이 ${w}건 있습니다. 다음에 앱을 열면 이어서 저장됩니다.</small>`:''}<div><button type="button" id="bye-n">아니요</button><button type="button" id="bye-y">네</button></div></div>`;
+ document.body.append(b);$('bye-n').onclick=byeClose;b.onclick=e=>{if(e.target===b)byeClose()};
+ $('bye-y').onclick=()=>{b.remove();quitApp();setTimeout(()=>{if(!document.hidden){toast('뒤로 단추를 한 번 더 누르면 종료됩니다.','info');setTimeout(arm,4000)}},500)};
+ $('bye-n').focus();
+}
+function byeClose(){$('bye')&&$('bye').remove();arm()}
+function arm(){                                        /* 뒤로 단추를 한 번 받을 준비 */
+ if(guard||$('bye'))return;
+ if('CloseWatcher' in window){try{guard=new CloseWatcher();guard.onclose=onBack}catch(e){guard=null}return}
+ guard=1;history.pushState({g:1},'');
+}
+if(isAnd&&inApp()){
+ if('CloseWatcher' in window)arm();
+ else{addEventListener('popstate',()=>{if(guard)onBack()});}
+ addEventListener('click',()=>setTimeout(arm));
+}
 
 /* ───────── 신청 ───────── */
 function setTimes(s,e){$('f-start').value=dt(s);$('f-end').value=dt(e)}
