@@ -1,7 +1,7 @@
-/* 청주공장 안전운행 통합관리 - 확정 알림 (화면을 닫아 두어도 옴). 저장하거나 가로채는 것은 없음 */
+/* 청주공장 안전운행 통합관리 - 확정 알림 (화면을 닫아 두어도 옴). 화면을 열 때는 늘 최신 것을 받아 옴 */
 self.addEventListener('install', function () { self.skipWaiting(); });
 self.addEventListener('activate', function (e) { e.waitUntil(self.clients.claim()); });
-self.addEventListener('fetch', function (e) { if (e.request.mode === 'navigate') e.respondWith(fetch(e.request)); });
+self.addEventListener('fetch', function (e) { if (e.request.mode === 'navigate') e.respondWith(fetch(e.request, { cache: 'no-cache' }).catch(function () { return fetch(e.request); })); });
 self.addEventListener('push', function (e) {
   e.waitUntil((async function () {
     var body = '대기하신 예약에 새 소식이 있습니다. 눌러서 확인해 주세요.';

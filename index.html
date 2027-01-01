@@ -9,6 +9,7 @@
 <link rel="apple-touch-icon" href="icon-car-maskable-512.png">
 <meta name="theme-color" content="#0b2545">
 <meta name="apple-mobile-web-app-title" content="청주 안전운행">
+<meta name="ver" content="b24b29b29c">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>청주공장 안전운행 통합관리</title>
 <style>
@@ -492,6 +493,19 @@ function startApp(){
  if(location.protocol==='https:'||location.hostname==='localhost')if('serviceWorker' in navigator&&!framed)navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{});
  if(isKakao&&!framed){instBar();setTimeout(toChrome,600)}else setTimeout(instBar,1500);
 }
+/* 늘 최신 화면: 다시 볼 때와 30분마다 확인. 창이 열려 있거나 입력 중이면 다음에 */
+const VER=(document.querySelector('meta[name="ver"]')||{}).content;let typed=false;
+$('fm').addEventListener('input',e=>{if(e.isTrusted)typed=true});$('fm').addEventListener('click',e=>{if(e.target.closest('#chips'))typed=true});
+async function renew(){
+ if(!VER||framed||!/^http/.test(location.protocol))return;
+ try{
+  const r=await fetch('./index.html',{cache:'no-cache'});if(!r.ok)return;
+  const v=((await r.text()).match(/<meta name="ver" content="(\w+)">/)||[])[1];
+  if(!v||v===VER||sessionStorage.getItem('ver')===v||typed||$('modal').innerHTML||$('bye')||dp)return;
+  sessionStorage.setItem('ver',v);location.reload();
+ }catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)renew()});setInterval(renew,18e5);setTimeout(renew,4000);
 function bellText(){const b=app.bell;$('b-bell').textContent=b?`알림 받는 중: ${b.user} (${b.dept}) · 바꾸기`:(phone?'이 휴대폰으로 알림 받기':'알림 설정');$('b-bell').classList.toggle('on',!!b)}
 function bellBox(why){
  if(!app.on)return toast(LINK?'잠시 뒤 다시 눌러 주세요.':'미리보기에서는 켤 수 없습니다. 실제 화면에서는 여기서 알림을 켭니다.','info');if(framed)return frameBox();if(0)return toast('아직 저장소가 연결되지 않았습니다.','error');if(link==='ask')return codeBox();
@@ -746,7 +760,7 @@ if(isAnd&&inApp()){
 
 /* ───────── 신청 ───────── */
 function setTimes(s,e){$('f-start').value=dt(s);$('f-end').value=dt(e)}
-function resetForm(){
+function resetForm(){typed=false;
  const s=new Date();s.setMinutes(0,0,0);s.setHours(s.getHours()+1);setTimes(s,new Date(+s+72e5));
  const L=app.last||{};$('f-user').value=L.user||'';$('f-dest').value=['관공서','협력업체','거래처','정비소'].includes(L.dest)?'':L.dest||'';$('f-purpose').value=L.purpose||'';setDept(L.dept||'');
  if($('f-dest').value)markDest();else chip(-1);checkForm();showDept();
