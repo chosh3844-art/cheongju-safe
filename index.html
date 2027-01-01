@@ -277,6 +277,7 @@ td small{display:block;color:var(--sub);font-size:13px}
 <script>
 const quitApp=window.close.bind(window);   // 아래 close()와 이름이 겹쳐 먼저 챙겨 둠
 {
+const isReset=d=>String(d.id).startsWith('CJ-RESET');
 /* ───────── 고쳐 쓰는 곳 ───────── */
 const DESTS=['청주세무서'];            // 목적지 단추 (직접입력은 자동으로 맨 뒤에 붙음)
 const DEPTS=['생산지원팀','생산물류팀','제품팀','양조팀','공무팀','품질환경팀','안전보건팀'];   // 부서 목록
@@ -308,7 +309,7 @@ function load(){
  let raw=null;try{raw=localStorage.getItem(KEY)}catch(e){canSave=false;return}
  if(!raw)return;
  let o=null;try{o=JSON.parse(raw)}catch(e){}
- if(valid(o)){app={...app,...o};if(!app.linked)app.cars=app.cars.filter(v=>v.id!=='v-gr'+'andeur'&&v.id!=='v-io'+'niq');app.list.forEach(d=>{if(/^CJ-\d{8}-\d{3}$/.test(d.id))d.id+='-'+rnd()})}
+ if(valid(o)){app={...app,...o};app.list=app.list.filter(d=>!isReset(d));if(!app.linked)app.cars=app.cars.filter(v=>v.id!=='v-gr'+'andeur'&&v.id!=='v-io'+'niq');app.list.forEach(d=>{if(/^CJ-\d{8}-\d{3}$/.test(d.id))d.id+='-'+rnd()})}
  else{try{localStorage.setItem(KEY+'_손상본_'+Date.now(),raw)}catch(e){}toast('저장된 자료를 읽지 못했습니다. 원본은 따로 보관했으니 백업 파일로 복원해 주세요.','error')}
 }
 function save(){try{localStorage.setItem(KEY,JSON.stringify(app));canSave=true;return true}catch(e){canSave=false;toast('이 컴퓨터에 저장하지 못했습니다. 바로 [백업]을 눌러 파일로 보관해 주세요.','error');return false}}
@@ -856,7 +857,7 @@ async function sync(){
      for(const l of L.values()){const a=res.get(l.id);if(l.dirty&&!(a&&!a.ok))out.push(l)}
      return out};
     r.res.filter(x=>!x.ok).forEach(x=>{const o=x.k==='car'?app.cars.find(v=>v.id===x.id):find(x.id);no.push(`${o?(x.k==='car'?o.name:`${o.user}님 ${mdhm(o.start)} ${o.dest}`):'차량 삭제'}: ${x.why}`)});
-    app.cars=mix('car',app.cars,r.cars,CK);app.list=mix('trip',app.list,r.list,TK);
+    app.cars=mix('car',app.cars,r.cars,CK);app.list=mix('trip',app.list,r.list.filter(x=>!isReset(x.d)),TK);
     app.dels=(app.dels||[]).filter(id=>!r.res.some(x=>x.id===id));
     mark=r.mark;
    }
