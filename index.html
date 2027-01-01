@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="icon-car-maskable-512.png">
 <meta name="theme-color" content="#0b2545">
 <meta name="apple-mobile-web-app-title" content="청주 안전운행">
-<meta name="ver" content="b24b29b29c">
+<meta name="ver" content="65bcd4e47f">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>청주공장 안전운행 통합관리</title>
 <style>
@@ -163,6 +163,9 @@ td small{display:block;color:var(--sub);font-size:13px}
 @media(min-width:761px){.more{grid-template-columns:repeat(3,1fr)}.more button{min-height:96px;font-size:15.5px;cursor:pointer}.more button:hover{background:#eff6ff;border-color:#93c5fd}.tl1 span{font-size:18px;font-weight:700;color:#0b2545}}
 @media(min-width:761px){.tools #b-save,.tools #b-load{display:none}}
 .whog{display:grid;gap:2px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:11px 14px}.whog b{font-size:19px}.whog span{font-size:16px}.whog small{font-size:14px;color:#475569}.undo{border:0;background:none;color:#475569;text-decoration:underline;font-size:14.5px;min-height:42px;width:100%}.dx{border:1px solid #d5dde7;border-radius:12px;background:#f8fafc;padding:0 13px}.dx summary{display:flex;justify-content:space-between;gap:10px;align-items:center;min-height:46px;font-size:15.5px;cursor:pointer;list-style:none}.dx summary::-webkit-details-marker{display:none}.dx u{color:#1d4ed8;font-size:14.5px;flex:none}.dx>div{display:grid;gap:10px;padding:4px 0 8px}
+.mseg{display:none}@media(max-width:760px){.mseg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:10px 10px 0;background:#e2e8f0;border-radius:12px}.mseg button{border:0;border-radius:9px;background:none;min-height:42px;font-size:16px;font-weight:700;color:#475569}.mseg .on{background:#fff;color:#0b2545;box-shadow:0 1px 4px #0f172a2e}.mseg b{display:inline-block;min-width:22px;margin-left:6px;border-radius:11px;background:#1d4ed8;color:#fff;font-size:13.5px;line-height:22px;padding:0 6px}.me #t-status .bar{display:none}
+.mh{margin:3px 2px -3px;font-size:15px;color:#334155}.mc{background:#fff;border:1px solid #d5dde7;border-left:5px solid #1d4ed8;border-radius:13px;padding:11px 13px;display:grid;gap:3px}.m1{display:flex;justify-content:space-between;gap:10px;align-items:center}.m1 b{font-size:18px;font-variant-numeric:tabular-nums}.m1 em{font-style:normal;font-size:14px;font-weight:700;color:#1d4ed8;text-align:right}.m2{font-size:16px}.m3{font-size:15px;color:#475569}.m4{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}.mno{border:1px solid #cbd5e1;background:#fff;border-radius:10px;min-height:44px;padding:0 14px;font-size:15px;font-weight:600;color:#475569}
+.mc.late{border-left-color:#be123c}.late .m1 em{color:#be123c}.mc.wait{border-left-color:#7c3aed}.wait .m1 em{color:#5b21b6}.mc.done{border-left-color:#94a3b8;color:#64748b}.done .m1 em{color:#64748b}.mc.run{background:#eff6ff}.mc.soon{border-left-color:#d97706}.soon .m1 em{color:#92400e}}
 .vrow{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;border:1px solid var(--line);background:#f8fafc;border-radius:11px;padding:9px 12px}
 #toasts{position:fixed;top:14px;right:14px;z-index:90;display:grid;gap:8px;width:min(370px,calc(100% - 28px));pointer-events:none}
 #toasts div{background:var(--navy);color:#fff;border-radius:11px;padding:12px 16px;font-weight:600;box-shadow:0 6px 20px #0004}
@@ -290,7 +293,7 @@ td small{display:block;color:var(--sub);font-size:13px}
  <section id="t-status">
   <div id="okbox"></div>
   <div id="cars"></div>
-  <div class="card"><div class="bar"><div><button class="sq" id="d-prev" aria-label="전날">◀</button><button class="sq" id="d-today">오늘</button><button class="sq" id="d-next" aria-label="다음 날">▶</button><h3 id="tlday"></h3></div>
+  <div class="card"><div class="mseg" id="mseg"><button type="button" data-me="0" class="on">전체</button><button type="button" data-me="1">내 신청<b id="me-n" hidden></b></button></div><div class="bar"><div><button class="sq" id="d-prev" aria-label="전날">◀</button><button class="sq" id="d-today">오늘</button><button class="sq" id="d-next" aria-label="다음 날">▶</button><h3 id="tlday"></h3></div>
    <div class="key"><span class="tip">빈 시간을 누르면 신청 칸에 자동 입력</span><span><i style="background:#2563eb"></i>예약</span><span><i style="background:#047857"></i>운행중</span><span><i style="background:#be123c"></i>반납 지연</span><span><i style="background:#64748b"></i>완료</span></div></div>
    <div class="scroll"><div id="tlv"></div><div id="tl"></div></div></div>
  </section>
@@ -607,6 +610,21 @@ function fitTL(){
   for(const k of['','one','nd','nd one','nd nw','nd one nw','nd nt','nd nt nw']){v.classList.remove('one','nd','nt','nw');if(k)v.classList.add(...k.split(' '));if(ok())return}});
 }
 addEventListener('resize',()=>fitTL());
+/* [내 신청]: 이 휴대폰에서 신청했거나, 이 휴대폰에서 마지막으로 신청한 사람과 이름·부서가 같은 배차. 날짜와 상관없이 앞으로 것까지 */
+let meOn=false;
+const isMe=d=>(!!d.dev&&d.dev===app.dev)||[app.last,app.bell].some(x=>x&&x.user&&sp(x.user)===sp(d.user)&&sp(x.dept)===sp(d.dept));
+const myList=()=>{const T=ymd(new Date());return app.list.filter(d=>isMe(d)&&(['waiting','reserved','active'].includes(E(d))||d.status==='completed'&&(d.returnedAt||d.end).slice(0,10)===T)).sort((a,b)=>S(a)<S(b)?-1:1)};
+function setMe(x){meOn=x;document.querySelectorAll('#mseg button').forEach(b=>b.classList.toggle('on',(b.dataset.me==='1')===x));document.body.classList.toggle('me',x);drawTL();scrollTo(0,0)}
+function drawMe(){
+ const l=myList(),T=ymd(new Date()),T1=ymd(plus(new Date(),1)),w=l.filter(d=>d.status!=='completed').length;$('me-n').textContent=w;$('me-n').hidden=!w;if(!meOn)return;
+ let pd='';
+ $('tlv').innerHTML=l.map(d=>{
+  const v=carOf(d.carId),i=esc(d.id),e=E(d),late=isLate(d),out=d===nextOut(d.carId),k=S(d).slice(0,10),wt=e==='waiting',to=d.status==='completed'?d.returnedAt||d.end:d.end;
+  let h='';if(k!==pd){pd=k;h=`<h4 class="mh">${k===T?'오늘 · ':k===T1?'내일 · ':''}${kday(new Date(k+'T12:00'))}</h4>`}
+  const st=late?'반납 지연':wt?`예약 대기 ${rank(d)}번째`:d.status==='completed'?'완료':e==='active'?(d.leftAt?'운행중':'출발 등록 전'):'예약',c=late?'late':wt?'wait':d.status==='completed'?'done':e==='active'&&d.leftAt?'run':e==='active'?'soon':'res';
+  const go=out?`<button class="gob" data-out="${i}">출발 등록</button>`:late||d.status==='active'?`<button class="gob in" data-ret="${i}">복귀 등록</button>`:'',no=['waiting','reserved'].includes(d.status)&&!late?`<button class="mno" data-can="${i}">${wt?'대기 취소':'예약 취소'}</button>`:'';
+  return h+`<section class="mc ${c}"><div class="m1"><b>${hm(S(d))} ~ ${to.slice(0,10)===k?hm(to):mdhm(to)}</b><em>${st}</em></div><div class="m2"><b>${esc(v.name)}</b> ${esc(v.plate)}</div><div class="m3">${esc([d.dest,d.purpose].filter(Boolean).join(' · '))}</div>${go||no?`<div class="m4">${no}${go}</div>`:''}</section>`}).join('')||'<p class="vp0">내가 신청한 배차가 없습니다.<br>이 휴대폰으로 배차를 신청하면 여기에 모입니다.</p>';
+}
 function drawTL(){
  $('tlday').textContent=day.toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'short'});
  const D=ymd(day),nowD=new Date(),now=dt(nowD),mi=s=>+s.slice(11,13)*60+ +s.slice(14,16),tx=m=>`${pad(Math.floor(m/60))}:${pad(m%60)}`;
@@ -647,7 +665,7 @@ function drawTL(){
   const free=['free','soon','day'].includes(x.k),go=x.go?`<button class="lg" ${free&&g0?`data-cell="${esc(v.id)}" data-m="${g0[0]}" data-e="${g0[1]}"`:x.act}>${x.go}</button>`:'';
   if(x.k==='day')x.t=`예약 ${L.length}건`;
   return`<section class="lc"><div class="lh ${x.k}"><button class="ln" data-info="${esc(v.id)}"><b>${esc(v.name)} <small>${esc(v.plate)} ›</small></b><span>${x.t}${x.a&&x.k!=='fix'?' · '+x.a:''}${x.k==='run'||x.k==='late'?' · '+x.b:''}</span></button>${go}</div>${R.join('')||`<p class="le">${v.maint?'예약이 없습니다.':past?'이날은 예약이 없었습니다.':'예약이 없습니다.'}</p>`}</section>`}).join('');
- fitTL();
+ fitTL();drawMe();
 }
 /* [실시간 현황]처럼 하루씩 보기. hd가 비어 있으면 늘 오늘을 따라감 */
 let hd=null;
@@ -740,6 +758,7 @@ function onBack(){
  if($('bye'))return byeClose();
  if($('modal').innerHTML){close();return arm()}
  if(document.body.dataset.v&&document.body.dataset.v!=='status'){show('status');return arm()}
+ if(meOn){setMe(false);return arm()}
  const w=waiting(),b=document.createElement('div');b.id='bye';
  b.innerHTML=`<div role="alertdialog" aria-modal="true" aria-labelledby="bye-t"><p id="bye-t">청주 안전운행 앱을 종료하시겠습니까?</p>${w?`<small>아직 저장 중인 내용이 ${w}건 있습니다. 다음에 앱을 열면 이어서 저장됩니다.</small>`:''}<div><button type="button" id="bye-n">아니요</button><button type="button" id="bye-y">네</button></div></div>`;
  document.body.append(b);$('bye-n').onclick=byeClose;b.onclick=e=>{if(e.target===b)byeClose()};
@@ -1023,7 +1042,7 @@ function startXl(){app.on=!!LINK;if(framed)frameBox();else sync()}
 /* ───────── 누르기 · 시작 ───────── */
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const s=b.dataset;
- if(s.won){heard(find(s.won));draw()}else if(s.t)show(s.t);else if(s.pick)pick(s.pick);else if(s.out)goOut(s.out);else if(s.ret)giveBack(s.ret);else if(s.can)cancel(s.can);else if(s.info)infoBox(s.info);
+ if(s.won){heard(find(s.won));draw()}else if(s.t)show(s.t);else if(s.pick)pick(s.pick);else if(s.me)setMe(s.me==='1');else if(s.out)goOut(s.out);else if(s.ret)giveBack(s.ret);else if(s.can)cancel(s.can);else if(s.info)infoBox(s.info);
  else if('ce'in s)carEdit(s.ce);
  else if(s.cm){const v=app.cars.find(x=>x.id===s.cm);v.maint=!v.maint;v.dirty=true;save();draw();cars();sync()}
  else if(s.ev){const d=find(s.ev);show('hist');$('h-q').value='';$('h-st').value='';$('h-car').value=d.carId;goDay(new Date(S(d)))}
