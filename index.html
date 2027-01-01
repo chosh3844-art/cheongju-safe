@@ -156,6 +156,7 @@ td small{display:block;color:var(--sub);font-size:13px}
 .ft{display:flex;justify-content:flex-end;gap:8px;border-top:1px solid #e8edf3;padding-top:13px;flex-wrap:wrap}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:11px 14px}
 .pair span{font-size:14px;color:var(--sub);display:block}.pair b{font-size:18px}
+@media(max-width:760px){.two.use{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:8px}.use select{padding-left:8px;padding-right:2px;letter-spacing:-.4px}.use label{white-space:nowrap}}@media(max-width:345px){.use select{font-size:14.5px!important}.use label{letter-spacing:-.6px;font-size:13.5px}}
 .vrow{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;border:1px solid var(--line);background:#f8fafc;border-radius:11px;padding:9px 12px}
 #toasts{position:fixed;top:14px;right:14px;z-index:90;display:grid;gap:8px;width:min(370px,calc(100% - 28px));pointer-events:none}
 #toasts div{background:var(--navy);color:#fff;border-radius:11px;padding:12px 16px;font-weight:600;box-shadow:0 6px 20px #0004}
@@ -789,14 +790,16 @@ function giveBack(id){
 function cars(){
  modal('업무용 차량 관리',app.cars.map(v=>`<div class="vrow"><div><b>${esc(v.name)} (${esc(v.plate)})</b><div class="note">${esc(v.type)} · 계기판 ${odoTxt(v.odo)}${v.maint?' · 정비중':''}</div></div><button type="button" class="mini b" data-ce="${esc(v.id)}">고치기</button><button type="button" class="mini s" data-cm="${esc(v.id)}">${v.maint?'정비 끝':'정비중으로'}</button></div>`).join('')+'<button type="button" class="btn p" data-ce="">+ 새 차량 추가</button>',{wide:true});
 }
+const USES=['업무용 전기차','업무용 휘발유차','업무용 경유차'];
 function carEdit(id){
  const v=app.cars.find(x=>x.id===id),used=v&&app.list.some(d=>d.carId===id);
- const f=modal(v?'차량 정보 고치기':'새 차량 추가',`<div class="two"><label class="f">차종 <em>*</em><input class="in" name="name" value="${esc(v?.name)}" maxlength="20"></label><label class="f">차량번호 <em>*</em><input class="in" name="plate" value="${esc(v?.plate)}" maxlength="15"></label></div><div class="two"><label class="f">용도<input class="in" name="type" value="${esc(v?.type??'업무용 차량')}" maxlength="20"></label><label class="f">현재 계기판(km)<input class="in num" name="odo" inputmode="numeric" value="${v?.odo==null?'':n(v.odo)}" placeholder="미입력"></label></div><p class="note">용도에 '전기'가 들어가면 전기차 모양으로 표시됩니다.</p><div class="ft">${v&&!used?'<button type="button" class="btn r" id="cdel" style="margin-right:auto">차량 삭제</button>':''}<button type="button" class="btn" id="cback">뒤로</button><button class="btn p">저장</button></div>`,{ok(){
+ const f=modal(v?'차량 정보 고치기':'새 차량 추가',`<div class="two"><label class="f">차종 <em>*</em><input class="in" name="name" value="${esc(v?.name)}" maxlength="20"></label><label class="f">차량번호 <em>*</em><input class="in" name="plate" value="${esc(v?.plate)}" maxlength="15"></label></div><div class="two use"><label class="f">용도 <em>*</em><select class="in" name="type">${v?'':'<option value="">선택하세요</option>'}${[...(v&&!USES.includes(v.type)?[v.type]:[]),...USES].map(x=>`<option${v?.type===x?' selected':''}>${esc(x)}</option>`).join('')}</select></label><label class="f">현재 계기판(km)<input class="in num" name="odo" inputmode="numeric" value="${v?.odo==null?'':n(v.odo)}" placeholder="미입력"></label></div><div class="ft">${v&&!used?'<button type="button" class="btn r" id="cdel" style="margin-right:auto">차량 삭제</button>':''}<button type="button" class="btn" id="cback">뒤로</button><button class="btn p">저장</button></div>`,{ok(){
   const g=k=>f.elements[k].value.trim(),o=g('odo')?parseOdo(g('odo')):null;
   if(!g('name')||!g('plate'))return toast('차종과 차량번호를 입력해 주세요.','error');
+  if(!g('type'))return toast('용도를 선택해 주세요.','error');
   if(g('odo')&&o==null)return toast('계기판은 숫자만 입력해 주세요.','error');
   if(app.cars.some(x=>x!==v&&x.plate.replace(/\s/g,'')===g('plate').replace(/\s/g,'')))return toast('이미 등록된 차량번호입니다.','error');
-  const w={name:g('name'),plate:g('plate'),type:g('type')||'업무용 차량',odo:o};
+  const w={name:g('name'),plate:g('plate'),type:g('type'),odo:o};
   if(v)Object.assign(v,w,{dirty:true});else app.cars.push({id:'v-'+Date.now()+rnd(),maint:false,...w,dirty:true});
   save();draw();toast('차량 정보를 저장했습니다.');cars();sync()}});
  $('cback').onclick=cars;
