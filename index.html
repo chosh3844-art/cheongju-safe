@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="icon-car-maskable-512.png">
 <meta name="theme-color" content="#0b2545">
 <meta name="apple-mobile-web-app-title" content="청주 안전운행">
-<meta name="ver" content="0b19fe9720">
+<meta name="ver" content="fb308961a4">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>청주공장 안전운행 통합관리</title>
 <style>
@@ -166,6 +166,7 @@ td small{display:block;color:var(--sub);font-size:13px}
 .mseg{display:none}@media(max-width:760px){.mseg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:10px 10px 0;background:#e2e8f0;border-radius:12px}.mseg button{border:0;border-radius:9px;background:none;min-height:42px;font-size:16px;font-weight:700;color:#475569}.mseg .on{background:#fff;color:#0b2545;box-shadow:0 1px 4px #0f172a2e}.mseg b{display:inline-block;min-width:22px;margin-left:6px;border-radius:11px;background:#1d4ed8;color:#fff;font-size:13.5px;line-height:22px;padding:0 6px}.me #t-status .bar{display:none}
 .mh{margin:3px 2px -3px;font-size:15px;color:#334155}.mc{background:#fff;border:1px solid #d5dde7;border-left:5px solid #1d4ed8;border-radius:13px;padding:11px 13px;display:grid;gap:3px}.m1{display:flex;justify-content:space-between;gap:10px;align-items:center}.m1 b{font-size:18px;font-variant-numeric:tabular-nums}.m1 em{font-style:normal;font-size:14px;font-weight:700;color:#1d4ed8;text-align:right}.m2{font-size:16px}.m3{font-size:15px;color:#475569}.m4{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}.mno{border:1px solid #cbd5e1;background:#fff;border-radius:10px;min-height:44px;padding:0 14px;font-size:15px;font-weight:600;color:#475569}
 .mc.late{border-left-color:#be123c}.late .m1 em{color:#be123c}.mc.wait{border-left-color:#7c3aed}.wait .m1 em{color:#5b21b6}.mc.done{border-left-color:#94a3b8;color:#64748b}.done .m1 em{color:#64748b}.mc.run{background:#eff6ff}.mc.soon{border-left-color:#d97706}.soon .m1 em{color:#92400e}}
+@media(max-width:760px){html,body{overscroll-behavior-y:none}}
 .vrow{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;border:1px solid var(--line);background:#f8fafc;border-radius:11px;padding:9px 12px}
 #toasts{position:fixed;top:14px;right:14px;z-index:90;display:grid;gap:8px;width:min(370px,calc(100% - 28px));pointer-events:none}
 #toasts div{background:var(--navy);color:#fff;border-radius:11px;padding:12px 16px;font-weight:600;box-shadow:0 6px 20px #0004}
@@ -611,10 +612,10 @@ function fitTL(){
 }
 addEventListener('resize',()=>fitTL());
 /* [내 신청]: 이 휴대폰에서 신청했거나, 이 휴대폰에서 마지막으로 신청한 사람과 이름·부서가 같은 배차. 날짜와 상관없이 앞으로 것까지 */
-let meOn=false;
+let meOn=false,booted=false;
 const isMe=d=>(!!d.dev&&d.dev===app.dev)||[app.last,app.bell].some(x=>x&&x.user&&sp(x.user)===sp(d.user)&&sp(x.dept)===sp(d.dept));
 const myList=()=>{const T=ymd(new Date());return app.list.filter(d=>isMe(d)&&(['waiting','reserved','active'].includes(E(d))||d.status==='completed'&&(d.returnedAt||d.end).slice(0,10)===T)).sort((a,b)=>S(a)<S(b)?-1:1)};
-function setMe(x){meOn=x;document.querySelectorAll('#mseg button').forEach(b=>b.classList.toggle('on',(b.dataset.me==='1')===x));document.body.classList.toggle('me',x);drawTL();scrollTo(0,0)}
+function setMe(x){meOn=x;document.querySelectorAll('#mseg button').forEach(b=>b.classList.toggle('on',(b.dataset.me==='1')===x));document.body.classList.toggle('me',x);keepAt();drawTL();scrollTo(0,0)}
 function drawMe(){
  const l=myList(),T=ymd(new Date()),T1=ymd(plus(new Date(),1)),w=l.filter(d=>d.status!=='completed').length;$('me-n').textContent=w;$('me-n').hidden=!w;if(!meOn)return;
  let pd='';
@@ -706,7 +707,8 @@ function drawLog(){
 }
 function draw(){drawOk();selects();drawCars();drawTL();drawHist();drawLog();checkForm()}
 const small=()=>innerWidth<=760;
-function view(v){document.body.dataset.v=v;document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.n===v));if(small()){scrollTo(0,0);fitTL()}}
+const keepAt=()=>{try{if(booted)sessionStorage.setItem('at',(document.body.dataset.v||'')+(meOn?'+me':''))}catch(e){}};
+function view(v){document.body.dataset.v=v;keepAt();document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.n===v));if(small()){scrollTo(0,0);fitTL()}}
 /* 휴대폰 [더보기]: 위쪽에 있던 단추를 모두 모음 */
 $('b-more').onclick=()=>moreBox();
 function moreBox(){
@@ -1066,7 +1068,9 @@ $('hd-prev').onclick=()=>movePart(-1);$('hd-next').onclick=()=>movePart(1);$('hd
 $('d-prev').onclick=()=>{day.setDate(day.getDate()-1);drawTL()};$('d-next').onclick=()=>{day.setDate(day.getDate()+1);drawTL()};$('d-today').onclick=()=>{day=new Date();drawTL()};
 $('h-q').oninput=$('h-st').onchange=$('h-car').onchange=drawHist;$('l-m').onchange=$('l-car').onchange=$('l-us').onchange=drawLog;
 const tick=()=>{$('clock').textContent=new Date().toLocaleString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'})};
-load();if(!app.dev){app.dev='D'+key(20);save()}bellText();$('l-m').value=ymd(new Date()).slice(0,7);draw();resetForm();tick();startXl();startApp();setTimeout(()=>{newWins();bellCheck()},4000);
+load();if(!app.dev){app.dev='D'+key(20);save()}bellText();$('l-m').value=ymd(new Date()).slice(0,7);draw();resetForm();tick();startXl();startApp();
+try{const a=(sessionStorage.getItem('at')||'').split('+'),n=performance.getEntriesByType('navigation')[0];if(small()&&n&&n.type==='reload'){if(a[0]==='form')view('form');else if(a[0]==='hist'||a[0]==='log')show(a[0]);if(a[1])setMe(true)}}catch(e){}booted=true;keepAt();
+setTimeout(()=>{newWins();bellCheck()},4000);
 setInterval(()=>{tick();drawCars();drawTL();drawHist();checkForm()},30000);
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 }
