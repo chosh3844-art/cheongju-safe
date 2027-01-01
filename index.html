@@ -161,6 +161,7 @@ td small{display:block;color:var(--sub);font-size:13px}
 @media(max-width:760px){.two.use{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:8px}.use select{padding-left:8px;padding-right:2px;letter-spacing:-.4px}.use label{white-space:nowrap}}@media(max-width:345px){.use select{font-size:14.5px!important}.use label{letter-spacing:-.6px;font-size:13.5px}}
 @media(min-width:761px){.more{grid-template-columns:repeat(3,1fr)}.more button{min-height:96px;font-size:15.5px;cursor:pointer}.more button:hover{background:#eff6ff;border-color:#93c5fd}.tl1 span{font-size:18px;font-weight:700;color:#0b2545}}
 @media(min-width:761px){.tools #b-save,.tools #b-load{display:none}}
+.whog{display:grid;gap:2px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:11px 14px}.whog b{font-size:19px}.whog span{font-size:16px}.whog small{font-size:14px;color:#475569}.undo{border:0;background:none;color:#475569;text-decoration:underline;font-size:14.5px;min-height:42px;width:100%}.dx{border:1px solid #d5dde7;border-radius:12px;background:#f8fafc;padding:0 13px}.dx summary{display:flex;justify-content:space-between;gap:10px;align-items:center;min-height:46px;font-size:15.5px;cursor:pointer;list-style:none}.dx summary::-webkit-details-marker{display:none}.dx u{color:#1d4ed8;font-size:14.5px;flex:none}.dx>div{display:grid;gap:10px;padding:4px 0 8px}
 .vrow{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;border:1px solid var(--line);background:#f8fafc;border-radius:11px;padding:9px 12px}
 #toasts{position:fixed;top:14px;right:14px;z-index:90;display:grid;gap:8px;width:min(370px,calc(100% - 28px));pointer-events:none}
 #toasts div{background:var(--navy);color:#fff;border-radius:11px;padding:12px 16px;font-weight:600;box-shadow:0 6px 20px #0004}
@@ -198,6 +199,7 @@ td small{display:block;color:var(--sub);font-size:13px}
  .ln{flex:1;min-width:0;border:0;background:none;color:inherit;text-align:left;padding:0;display:grid;gap:1px;min-height:42px;align-content:center}.ln b{font-size:16.5px;line-height:1.3}.ln small{font-size:13px;font-weight:500;white-space:nowrap}.ln span{font-size:14px;line-height:1.35}
  .lg{flex:none;border:0;border-radius:9px;background:#fff;color:#0f172a;font-weight:700;font-size:14.5px;min-height:38px;padding:0 13px}
  .lr{width:100%;border:0;border-top:1px solid #e8edf3;background:#fff;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;padding:6px 10px 6px 13px;min-height:42px;font-size:15px;line-height:1.35;color:#0f172a}.lr .t{font-variant-numeric:tabular-nums;font-size:14.5px;white-space:nowrap}.lr .w{word-break:keep-all;overflow-wrap:anywhere}.lr em{font-style:normal;font-size:13px;font-weight:700;color:#1d4ed8;white-space:nowrap}.lr i{font-style:normal;font-size:12px;font-weight:700;color:#5b21b6;background:#f5f3ff;border:1px solid #d6ccfb;border-radius:6px;padding:0 5px;white-space:nowrap}
+ .lr.two2{grid-template-columns:minmax(0,1fr) auto}.lm{border:0;background:none;padding:0;color:inherit;text-align:left;display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;min-height:42px}.gob{border:0;border-radius:10px;background:#1d4ed8;color:#fff;font-weight:700;font-size:15.5px;min-height:44px;padding:0 14px;white-space:nowrap}.gob.in{background:#047857}
  .lr.active{background:#eff6ff}.lr.late{background:#fff1f2}.lr.late em{color:#be123c}.lr.completed,.lr.completed em{color:#64748b}.lr.gap{background:#f0fdf7;color:#047857;min-height:36px}.lr.gap u{text-decoration:none;font-size:13.5px;font-weight:700;border:1px solid #6ee7b7;background:#fff;border-radius:8px;padding:3px 11px}.le{padding:13px;text-align:center;color:#64748b;font-size:14.5px}.vv{z-index:2}.vn{z-index:1!important}.vx .nw{position:absolute;right:-5px;width:9px;height:9px;border-radius:50%;background:#e11d48;transform:translateY(-50%);z-index:5}.bar{padding:8px 10px!important}.bar .key{display:none}#tlday{font-size:15.5px}
  .vg .vh{padding:3px 4px 5px;display:flex;flex-direction:column;gap:3px}.vg .vh button{border:0;width:100%;font-family:inherit}.vi{background:none;padding:2px 0;border-radius:8px}.vi b{font-size:15.5px!important;line-height:1.2}.vi small{line-height:1.25}
  .vs{border-radius:11px;padding:6px 3px 7px;display:grid;gap:1px;justify-items:center;align-content:start;flex:1;color:#fff}.vs b{font-size:16px!important;color:inherit!important;line-height:1.25}.vs span{font-size:13px;line-height:1.3;white-space:nowrap}.vs u{text-decoration:none;font-size:13px;font-weight:700;background:#fff;border-radius:7px;padding:4px 10px;margin-top:4px;line-height:1.25}
@@ -562,10 +564,16 @@ function drawCars(){
  $('hint').textContent=!canSave&&!app.on?'저장이 막혀 있습니다. [백업]으로 보관해 주세요.':!app.on?`이 컴퓨터에 저장 중 · 마지막 엑셀 저장: ${app.excel||'없음'} · ${B}`:link==='ask'?`접속 비밀번호가 필요합니다. 위쪽 [실시간 저장]을 눌러 주세요${w?` · 저장 대기 ${w}건`:''}`:link==='bad'?`인터넷 연결 끊김 · 이 컴퓨터에 보관 중${w?` (저장 대기 ${w}건)`:''}`:w?`저장하는 중… (${w}건)`:link==='ok'?`실시간 저장됨 · ${seen} 확인`:'함께 쓰는 저장소를 확인하는 중…';
 }
 const DAY0=510,DAY1=1050;   /* 08:30, 17:30 (분) */
+/* 오늘 이 차에서 다음에 나갈 배차 한 건: [출발 등록]이 나옴 */
+function nextOut(carId){
+ const T=ymd(new Date()),l=app.list.filter(d=>d.carId===carId);if(l.some(d=>d.status==='active'&&!isLate(d)))return null;
+ return l.filter(d=>d.status==='reserved'&&!d.leftAt&&!isLate(d)&&(d.start.slice(0,10)===T||E(d)==='active')).sort((a,b)=>a.start<b.start?-1:1)[0]||null;
+}
 /* 지금 이 차의 상태: 시간표 맨 위에 나옴 */
 function nowOf(v){
- const T=ymd(new Date()),mine=app.list.filter(d=>d.carId===v.id&&(d.status==='active'||d.status==='reserved')).sort((x,y)=>x.start<y.start?-1:1),on=mine.find(d=>E(d)==='active'),nx=mine.find(d=>E(d)!=='active'&&d.start.slice(0,10)===T),t=x=>x.slice(0,10)===T?hm(x):mdhm(x);
- if(on)return{k:isLate(on)?'late':'run',t:isLate(on)?'반납 지연':'운행중',a:esc(on.user),b:`${t(on.end)} ${isLate(on)?'예정':'복귀'}`,go:'반납 등록',act:`data-ret="${esc(on.id)}"`};
+ const T=ymd(new Date()),mine=app.list.filter(d=>d.carId===v.id&&(d.status==='active'||d.status==='reserved')).sort((x,y)=>x.start<y.start?-1:1),on=mine.find(d=>d.status==='active')||mine.find(d=>E(d)==='active'),nx=mine.find(d=>E(d)!=='active'&&d.start.slice(0,10)===T),t=x=>x.slice(0,10)===T?hm(x):mdhm(x);
+ if(on&&!on.leftAt&&!isLate(on))return{k:'soon',t:'출발 등록 전',a:esc(on.user),b:'',go:'',act:''};
+ if(on)return{k:isLate(on)?'late':'run',t:isLate(on)?'반납 지연':'운행중',a:esc(on.user),b:`${t(on.end)} ${isLate(on)?'예정':'복귀'}`,go:'',act:''};
  if(v.maint)return{k:'fix',t:'정비중',a:'신청할 수 없음',b:'',go:'',act:`data-info="${esc(v.id)}"`};
  const soon=nx&&new Date(nx.start)-new Date()<36e5;   /* 다음 예약까지 한 시간이 안 남음 */
  return{k:soon?'soon':'free',t:soon?'곧 예약 있음':'운행 가능',a:nx?`${hm(nx.start)}까지`:'오늘 예약 없음',b:nx?`다음 ${esc(nx.user)}`:'',go:'신청하기',act:`data-pick="${esc(v.id)}"`};
@@ -616,6 +624,8 @@ function drawTL(){
   for(const{d,s,e}of L){
    const a=at(s),b=Math.max(at(e),isLate(d)?c:0);gap(c,Math.min(a,DAY1));c=Math.max(c,Math.ceil(b/30)*30);
    const w=d.status==='reserved'?queue(v.id,d.start,d.end).length:0,k=isLate(d)?'late':E(d);
+   const bt=d===nextOut(v.id)?`<button class="gob" data-out="${esc(d.id)}">출발 등록</button>`:k==='active'&&d.leftAt||k==='late'?`<button class="gob in" data-ret="${esc(d.id)}">복귀 등록</button>`:'';
+   if(bt)R.push(`<div class="lr two2 ${k==='active'&&!d.leftAt?'reserved':k}"><button class="lm" data-ev="${esc(d.id)}"><span class="t">${t(s)}~${t(d.end)}</span><span class="w"><b>${esc(d.user)}</b> ${esc(d.dest)}${w?` <i>대기 ${w}</i>`:''}</span></button>${bt}</div>`);else
    R.push(`<button class="lr ${k}" data-ev="${esc(d.id)}"><span class="t">${t(s)}~${t(d.status==='completed'?e:d.end)}</span><span class="w"><b>${esc(d.user)}</b> ${esc(d.dest)}${w?` <i>대기 ${w}</i>`:''}</span><em>${{late:'반납 지연',active:'운행중',completed:'완료',reserved:'예약'}[k]||''}</em></button>`);
   }
   gap(c,DAY1);
@@ -644,7 +654,7 @@ function drawHist(){
  let pd='';const thisY=new Date().getFullYear();
  $('h-b').innerHTML=[...l].sort((a,b)=>{const x=S(a),y=S(b),p=x.slice(0,10),q=y.slice(0,10);return p!==q?(p<q?1:-1):x<y?-1:1}).map(d=>{const v=carOf(d.carId),km=dist(d),i=esc(d.id),e=E(d),late=isLate(d),from=S(d),to=d.returnedAt||d.end,k=from.slice(0,10),D=new Date(k+'T12:00');
   let head='';if(k!==pd&&!(isD()&&!all&&k===a0)){pd=k;const cnt=l.filter(x=>S(x).slice(0,10)===k).length;head=`<div class="dg">${D.getFullYear()!==thisY?D.getFullYear()+'년 ':''}${kday(D)}<small>${k===ymd(new Date())?'오늘 · ':''}${cnt}건</small></div>`}
-  const b=e==='waiting'?`<button class="mini r" data-can="${i}">대기 취소</button>`:['reserved','active'].includes(d.status)?`<button class="mini g" data-ret="${i}">반납 등록</button><button class="mini r" data-can="${i}">취소</button>`:d.status==='completed'?`<button class="mini s" data-ret="${i}">수정</button>`:'';
+  const b=e==='waiting'?`<button class="mini r" data-can="${i}">대기 취소</button>`:small()&&d===nextOut(d.carId)?`<button class="mini b" data-out="${i}">출발 등록</button><button class="mini r" data-can="${i}">취소</button>`:['reserved','active'].includes(d.status)?`<button class="mini g" data-ret="${i}">${small()?'복귀 등록':'반납 등록'}</button><button class="mini r" data-can="${i}">취소</button>`:d.status==='completed'?`<button class="mini s" data-ret="${i}">수정</button>`:'';
   return head+`<div class="rw ${d.status==='cancelled'||e==='expired'?'off':late?'lt':''}"><div class="tm">${hm(from)} <span style="white-space:nowrap">~ ${to.slice(0,10)===k?hm(to):mdhm(to)}</span></div><div class="cr"><b>${esc(v.name)}</b><small>${esc(v.plate)}</small></div><div class="us"><b>${esc(d.user)}</b><small>${esc(d.dept)}</small></div><div class="ds">${esc(d.dest)}<small>${esc(d.purpose||'')}</small></div><div class="st">${tag(late?'late':e)}<small>${e==='waiting'?rank(d)+'번째':km==null?'':n(km)+' km'}</small></div><div class="ac">${b}</div></div>`}).join('');
 }
 /* 표가 화면 아래로 넘치지 않게 남은 높이에 맞춤 */
@@ -755,7 +765,7 @@ $('fm').onsubmit=e=>{
  if(!val('f-dest'))return bad('f-dest','목적지를 고르거나 입력해 주세요.');
  const v=carOf($('f-car').value);app.dept=val('f-dept');app.last={user:val('f-user'),dept:val('f-dept'),dest:val('f-dest'),purpose:val('f-purpose')};
  app.list.push({id:newId(),carId:v.id,user:val('f-user'),dept:val('f-dept'),dest:val('f-dest'),purpose:val('f-purpose'),start:val('f-start'),end:val('f-end'),startOdo:null,endOdo:null,leftAt:null,returnedAt:null,status:wt?'waiting':'reserved',dev:app.dev||'',won:'',checks:[],note:'',createdAt:dt(new Date()),dirty:true});
- const ok=save();draw();resetForm();if(small())show('status');if(ok)toast(wt?`예약 대기 ${rank(app.list[app.list.length-1])}번으로 신청했습니다. 자리가 나면 자동으로 예약됩니다.`:'배차를 신청했습니다. '+GUIDE);sync();if(wt&&app.on&&!app.bell&&link==='ok')bellWith();
+ const ok=save();draw();resetForm();if(small())show('status');if(ok)toast(wt?`예약 대기 ${rank(app.list[app.list.length-1])}번으로 신청했습니다. 자리가 나면 자동으로 예약됩니다.`:'배차를 신청했습니다. '+(small()?'나갈 때 [출발 등록]을 눌러 주세요.':GUIDE));sync();if(wt&&app.on&&!app.bell&&link==='ok')bellWith();
 };
 
 /* ───────── 출발 · 취소 · 반납 ───────── */
@@ -767,12 +777,32 @@ function cancel(id){
   if(!['active','reserved','waiting'].includes(d.status))return toast('이미 처리된 배차입니다.','error');
   d.status='cancelled';d.dirty=true;const up=promote(d.carId);save();draw();
   toast(w?'예약 대기를 취소했습니다.':'배차를 취소했습니다.','info');up.forEach(x=>toast(`${x.user}님의 대기가 예약으로 확정되었습니다.`));if(up.length)show('status');sync()})}
+function goOut(id){
+ const d=find(id);if(!d||d.status!=='reserved')return toast('이미 처리된 배차입니다.','error');
+ const v=carOf(d.carId),o=app.list.find(x=>x.carId===d.carId&&x.id!==id&&x.status==='active');
+ if(o){const g=modal('앞 운행의 복귀 등록이 없습니다',`<p><b>${esc(o.user)}님(${esc(o.dept)})</b>이 ${mdhm(S(o))}에 출발한 뒤 복귀를 등록하지 않았습니다. 차가 돌아와 있으면 복귀부터 등록해 주세요.</p>`+foot('복귀 등록','g'),{ok(){close();giveBack(o.id)}});return g}
+ if(v.maint)return toast('정비중인 차량입니다.','error');
+ const f=modal('출발 등록',`<div class="whog"><b>${esc(d.user)}</b><span>${esc(d.dest)}</span><small>예약 ${mdhm(d.start)} ~ ${mdhm(d.end)}</small></div><label class="f">출발 계기판(km) <em>*</em><input class="in num" name="so" inputmode="numeric" value="${v.odo==null?'':n(v.odo)}" placeholder="계기판 숫자"></label><p class="note">${v.odo==null?'차의 계기판 숫자를 넣어 주세요.':'지난번 복귀 때 숫자입니다. 차와 다르면 고쳐 주세요.'}</p><label class="f">출발시간 <em>*</em><input class="in" type="datetime-local" name="lt" value="${dt(new Date())}"></label><div class="ft"><button type="button" class="btn" data-x>닫기</button><button class="btn p">출발</button></div><button type="button" class="undo" id="been">이미 다녀왔어요. 복귀 등록하기</button>`,{sub:`${v.name} (${v.plate})`,ok(){
+  const s=parseOdo(f.elements.so.value),lt=f.elements.lt.value.slice(0,16),T=dt(new Date(Date.now()+6e4));
+  if(d.status!=='reserved'){close();return toast('다른 곳에서 이미 처리했습니다.','error')}
+  if(s==null)return toast('출발 계기판을 숫자로 입력해 주세요.','error');
+  if(!lt)return toast('출발시간을 입력해 주세요.','error');
+  if(lt>T)return toast('출발시간이 아직 오지 않은 시간입니다.','error');
+  if(lt>=d.end)return toast('출발시간이 복귀예정 시간보다 늦습니다.','error');
+  const b=app.list.filter(x=>x.carId===d.carId&&x.status==='completed'&&x.endOdo!=null&&S(x)<lt).sort((p,q)=>S(p)<S(q)?1:-1)[0];
+  if(b&&s<b.endOdo)return toast(`바로 앞 운행(${b.user}님)의 복귀 계기판 ${n(b.endOdo)} km보다 작습니다.`,'error');
+  const k=lt<d.start&&clash(d.carId,lt,d.end,d.id);
+  if(k)return toast(`${k.user}님의 예약(${mdhm(from(k))} ~ ${mdhm(k.end)})과 겹칩니다. 앞 배차의 복귀를 먼저 등록해 주세요.`,'error');
+  if(v.odo==null||s>v.odo)v.odo=s;
+  Object.assign(d,{status:'active',leftAt:lt,startOdo:s,dirty:true});save();close();draw();toast('출발을 등록했습니다. 안전 운행하세요!');sync()}});
+ $('been').onclick=()=>{close();giveBack(id)};if(v.odo!=null)f.querySelector('.btn.p').focus();
+}
 function giveBack(id){
  const d=find(id);if(!d||d.status==='cancelled')return;const v=carOf(d.carId),was=d.status,edit=was==='completed',now=dt(new Date());
  const done=app.list.filter(x=>x.carId===d.carId&&x.id!==d.id&&x.status==='completed'&&x.endOdo!=null);
  const before=t=>done.filter(x=>S(x)<t).sort((a,b)=>S(a)<S(b)?1:-1)[0],after=t=>done.filter(x=>S(x)>t).sort((a,b)=>S(a)<S(b)?-1:1)[0];
  const p=before(S(d)),so=d.startOdo??(p?p.endOdo:after(S(d))?null:v.odo);
- const f=modal(edit?'반납 내용 수정':'차량 반납 등록',`<div class="two"><label class="f">출발 계기판(km) <em>*</em><input class="in num" name="so" inputmode="numeric" value="${so==null?'':n(so)}" placeholder="계기판 숫자"></label><label class="f">복귀 계기판(km) <em>*</em><input class="in num" name="eo" inputmode="numeric" value="${edit?n(d.endOdo):''}" placeholder="계기판 숫자"></label></div><label class="f">출발시간 <em>*</em><input class="in" type="datetime-local" name="lt" value="${S(d)}"></label><label class="f">복귀시간 <em>*</em><input class="in" type="datetime-local" name="rt" value="${d.returnedAt||d.end}"></label><div class="pair"><div><span>주행거리(자동 계산)</span><b id="calc" style="color:var(--green)">-</b></div><div><span>운행 시간(자동 계산)</span><b id="calt">-</b></div></div><label class="f">비고 / 특이사항<textarea class="in" name="note" rows="2" maxlength="200" placeholder="예: 정상 반납, 충전 상태">${esc(d.note)}</textarea></label>`+foot(edit?'수정 저장':'반납 완료','g'),{green:true,sub:`${v.name} (${v.plate}) · ${d.user}`,ok(){
+ const f=modal(edit?'반납 내용 수정':small()?'복귀 등록':'차량 반납 등록',`<div class="two"><label class="f">출발 계기판(km) <em>*</em><input class="in num" name="so" inputmode="numeric" value="${so==null?'':n(so)}" placeholder="계기판 숫자"></label><label class="f">복귀 계기판(km) <em>*</em><input class="in num" name="eo" inputmode="numeric" value="${edit?n(d.endOdo):''}" placeholder="계기판 숫자"></label></div><label class="f">출발시간 <em>*</em><input class="in" type="datetime-local" name="lt" value="${S(d)}"></label><label class="f">복귀시간 <em>*</em><input class="in" type="datetime-local" name="rt" value="${d.returnedAt||(d.status==='active'&&d.leftAt?now:d.end)}"></label><div class="pair"><div><span>주행거리(자동 계산)</span><b id="calc" style="color:var(--green)">-</b></div><div><span>운행 시간(자동 계산)</span><b id="calt">-</b></div></div><label class="f">비고 / 특이사항<textarea class="in" name="note" rows="2" maxlength="200" placeholder="예: 정상 반납, 충전 상태">${esc(d.note)}</textarea></label>`+foot(edit?'수정 저장':small()?'복귀 완료':'반납 완료','g'),{green:true,sub:`${v.name} (${v.plate}) · ${d.user}`,ok(){
   const g=k=>f.elements[k].value.trim(),s=parseOdo(g('so')),o=parseOdo(g('eo')),lt=g('lt').slice(0,16),rt=g('rt').slice(0,16),T=dt(new Date(Date.now()+6e4));
   if(d.status!==was){close();return toast('다른 곳에서 이미 처리했습니다.','error')}
   if(s==null)return toast('출발 계기판을 숫자로 입력해 주세요.','error');
@@ -786,8 +816,14 @@ function giveBack(id){
   if(b&&s<b.endOdo)return toast(`바로 앞 운행(${b.user}님)의 복귀 계기판 ${n(b.endOdo)} km보다 작습니다.`,'error');
   if(a&&a.startOdo!=null&&o>a.startOdo)return toast(`다음 운행(${a.user}님)의 출발 계기판 ${n(a.startOdo)} km보다 큽니다.`,'error');
   const note=g('note');
-  const go=()=>{if(v.odo==null||o>v.odo||(edit&&v.odo===d.endOdo))v.odo=o;Object.assign(d,{startOdo:s,endOdo:o,leftAt:lt,returnedAt:rt,note,status:'completed',dirty:true});promote(d.carId);save();close();draw();toast(`${edit?'수정했습니다.':'반납 완료했습니다.'} 주행거리 ${n(o-s)} km`);sync()};
+  const go=()=>{if(v.odo==null||o>v.odo||(edit&&v.odo===d.endOdo))v.odo=o;Object.assign(d,{startOdo:s,endOdo:o,leftAt:lt,returnedAt:rt,note,status:'completed',dirty:true});promote(d.carId);save();close();draw();toast(`${edit?'수정했습니다.':small()?'복귀를 등록했습니다.':'반납 완료했습니다.'} 주행거리 ${n(o-s)} km`);sync()};
   if(o-s>1000)ask('주행거리 확인',`주행거리가 ${n(o-s)} km입니다. 계기판 숫자가 맞습니까?`,'맞습니다',go);else go()}});
+ if(small()&&was==='active'&&d.leftAt){                 /* 출발을 눌러 둔 배차: 복귀 계기판 하나만 넣으면 됨 */
+  const L=k=>f.elements[k].closest('label'),x=document.createElement('details');x.className='dx';x.innerHTML=`<summary><span>출발 <b>${mdhm(d.leftAt)}</b> · <b>${n(d.startOdo)} km</b></span><u>고치기</u></summary><div></div>`;
+  const a=L('so'),b=L('lt'),e=L('eo'),w=a.parentElement;f.prepend(x);x.lastChild.append(a,b);x.after(e);w.remove();
+  const u=document.createElement('button');u.type='button';u.className='undo';u.textContent='출발을 잘못 눌렀어요';x.lastChild.append(u);
+  u.onclick=()=>ask('출발 취소','출발 등록을 지우고 예약 상태로 되돌릴까요?','되돌리기',()=>{if(d.status!=='active')return toast('이미 처리된 배차입니다.','error');Object.assign(d,{status:'reserved',leftAt:null,startOdo:null,dirty:true});save();draw();toast('출발 등록을 지웠습니다.','info');sync()});
+ }
  const c=()=>{const s=parseOdo(f.elements.so.value),o=parseOdo(f.elements.eo.value),m=(new Date(f.elements.rt.value)-new Date(f.elements.lt.value))/6e4;
   $('calc').textContent=s==null||o==null?'-':o<s?'숫자 확인':n(o-s)+' km';$('calt').textContent=isNaN(m)?'-':m<=0?'시간 확인':(m>=60?Math.floor(m/60)+'시간 ':'')+(m%60?Math.round(m%60)+'분':'')};
  ['so','eo','lt','rt'].forEach(k=>f.elements[k].addEventListener('input',c));c();(so==null?f.elements.so:f.elements.eo).focus();
@@ -973,7 +1009,7 @@ function startXl(){app.on=!!LINK;if(framed)frameBox();else sync()}
 /* ───────── 누르기 · 시작 ───────── */
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const s=b.dataset;
- if(s.won){heard(find(s.won));draw()}else if(s.t)show(s.t);else if(s.pick)pick(s.pick);else if(s.ret)giveBack(s.ret);else if(s.can)cancel(s.can);else if(s.info)infoBox(s.info);
+ if(s.won){heard(find(s.won));draw()}else if(s.t)show(s.t);else if(s.pick)pick(s.pick);else if(s.out)goOut(s.out);else if(s.ret)giveBack(s.ret);else if(s.can)cancel(s.can);else if(s.info)infoBox(s.info);
  else if('ce'in s)carEdit(s.ce);
  else if(s.cm){const v=app.cars.find(x=>x.id===s.cm);v.maint=!v.maint;v.dirty=true;save();draw();cars();sync()}
  else if(s.ev){const d=find(s.ev);show('hist');$('h-q').value='';$('h-st').value='';$('h-car').value=d.carId;goDay(new Date(S(d)))}
