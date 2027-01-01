@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="icon-car-maskable-512.png">
 <meta name="theme-color" content="#0b2545">
 <meta name="apple-mobile-web-app-title" content="청주 안전운행">
-<meta name="ver" content="65bcd4e47f">
+<meta name="ver" content="0b19fe9720">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>청주공장 안전운행 통합관리</title>
 <style>
@@ -733,8 +733,8 @@ function telBox(){
 }
 function telEdit(i){
  const old=JSON.stringify(telOf()[i]),t=telOf()[i]||{n:'',p:'',m:''};
- const f=modal(i<0?'연락처 추가':'연락처 고치기',`<label class="f">이름 <em>*</em><input class="in" name="n" maxlength="30" value="${esc(t.n)}" placeholder="예: 정비소"></label><label class="f">전화번호 <em>*</em><input class="in" name="p" type="tel" inputmode="tel" maxlength="20" value="${esc(t.p)}" placeholder="숫자로 입력"></label><label class="f">메모<input class="in" name="m" maxlength="60" value="${esc(t.m)}" placeholder="예: 24시간 접수"></label><p class="note">저장하면 모든 직원 화면에 나옵니다. 개인 휴대폰 번호는 본인에게 먼저 물어보세요.</p><div class="ft">${i<0?'':'<button type="button" class="btn r" id="tdel" style="margin-right:auto">삭제</button>'}<button type="button" class="btn" id="tback">뒤로</button><button class="btn p">저장</button></div>`,{ok(){
-  const g=k=>f.elements[k].value.trim(),p=g('p');if(!g('n'))return toast('이름을 넣어 주세요.','error');
+ const f=modal(i<0?'연락처 추가':'연락처 고치기',`<label class="f">이름 또는 업체명 <em>*</em><input class="in" name="n" maxlength="30" value="${esc(t.n)}" placeholder="예: 홍길동 과장, ○○정비소"></label><label class="f">전화번호 <em>*</em><input class="in" name="p" type="tel" inputmode="tel" maxlength="20" value="${esc(t.p)}" placeholder="숫자로 입력"></label><label class="f">메모<input class="in" name="m" maxlength="60" value="${esc(t.m)}" placeholder="예: 24시간 접수"></label><p class="note">저장하면 모든 직원 화면에 나옵니다. 개인 휴대폰 번호는 본인에게 먼저 물어보세요.</p><div class="ft">${i<0?'':'<button type="button" class="btn r" id="tdel" style="margin-right:auto">삭제</button>'}<button type="button" class="btn" id="tback">뒤로</button><button class="btn p">저장</button></div>`,{ok(){
+  const g=k=>f.elements[k].value.trim(),p=g('p');if(!g('n'))return toast('이름이나 업체명을 넣어 주세요.','error');
   if(!/^[0-9+*#() -]{3,20}$/.test(p)||p.replace(/[^0-9]/g,'').length<3)return toast('전화번호를 숫자로 넣어 주세요.','error');
   put({n:g('n'),p,m:g('m')},'연락처를 저장했습니다.')}});
  const put=(v,msg)=>{const l=telOf().map(x=>({...x}));if(i>=0&&JSON.stringify(l[i])!==old){telBox();return toast('방금 다른 사람이 연락처를 바꿨습니다. 다시 확인해 주세요.','error')}
